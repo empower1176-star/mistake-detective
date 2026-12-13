@@ -122,4 +122,10 @@ function show(d) {
       <div>${s.feedback}</div>
     </div>`).join("");
   document.getElementById("yt").innerHTML = (d.youtube_topics || []).map(y => `
-    <a class="yt
+    <a class="yt" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(y.search_query)}">
+      ▶ ${y.title}
+    </a>`).join("");
+}
+</script>
+</body>
+</html>
