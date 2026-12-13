@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mistake Detective</title>
+<style>
+  body { font-family: sans-serif; background: #0f172a; color: #f8fafc; max-width: 720px; margin: 24px auto; padding: 0 16px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  input, select, button { width: 100%; padding: 10px; margin: 8px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; font-size: 0.95rem; }
+  button { background: #38bdf8; color: #0f172a; font-weight: bold; border: none; cursor: pointer; }
+  button.demo { background: #334155; color: #fff; }
+  .note { font-size: 0.82rem; color: #94a3b8; margin: -2px 0 8px; }
+  img { max-width: 100%; max-height: 240px; display: none; margin: 10px auto; border-radius: 8px; }
+  .step { padding: 12px; border-radius: 8px; margin: 10px 0; border-left: 6px solid; }
+  .ok { background: #064e3b; border-color: #10b981; }
+  .bad { background: #7f1d1d; border-color: #ef4444; }
+  .yt { display: block; padding: 10px; margin: 8px 0; background: #0f172a; border: 1px solid #ef4444; border-radius: 8px; color: #fff; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2 style="margin:0 0 6px;color:#38bdf8;">Mistake Detective</h2>
+  <p style="margin:0 0 12px;color:#94a3b8;">Upload a photo of your solution. Green = correct, Red = mistake + fix.</p>
+  <input type="password" id="key" placeholder="Paste Gemini API Key (AIza...)" />
+  <select id="mode">
+    <option value="gemini-3.5-flash-lite">Standard Mode — Fast (Works with Free API Keys)</option>
+    <option value="gemini-3.5-pro">Deep Reasoning Mode — Olympiad & Grade 10–12 (Requires Gemini Pro API Access)</option>
+  </select>
+  <div class="note">Note: Deep Reasoning Mode requires an API key with Gemini Pro enabled; otherwise use Standard Mode.</div>
+  <input type="file" id="pic" accept="image/*" capture="environment" />
+  <img id="prev" alt="Preview" />
+  <button onclick="runAI()">Analyze My Solution</button>
+  <button class="demo" onclick="runDemo()">Try Instant Demo (No Key Needed)</button>
+  <div id="msg" style="color:#38bdf8;margin-top:8px;font-weight:bold;"></div>
+</div>
+
+<div id="out" class="card" style="display:none;">
+  <h3 id="prob" style="margin-top:0;"></h3>
+  <div id="steps"></div>
+  <h4>Recommended YouTube Tutorials</h4>
+  <div id="yt"></div>
+</div>
+
+<script>
+let imgData = "", imgType = "image/jpeg";
+
+document.getElementById("pic").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  imgType = f.type || "image/jpeg";
+  const r = new FileReader();
+  r.onload = () => {
+    document.getElementById("prev").src = r.result;
+    document.getElementById("prev").style.display = "block";
+    imgData = r.result.split(",")[1];
+  };
+  r.readAsDataURL(f);
+};
+
+async function runAI() {
+  const key = document.getElementById("key").value.trim();
+  const model = document.getElementById("mode").value;
+  const msg = document.getElementById("msg");
+  if (!key) return msg.textContent = "Paste your API key first (or click Try Instant Demo).";
+  if (!imgData) return msg.textContent = "Select a photo first.";
+  msg.textContent = `Checking your steps with ${model}...`;
+
+  const prompt = `Analyze the handwritten/typed problem and solution in this image carefully. Check every step rigorously. Mark each step "correct" or "incorrect". For incorrect steps, explain what went wrong and what to do instead. Suggest 2 YouTube search queries. Return ONLY valid JSON: {"problem_detected":"string","steps":[{"step_number":1,"student_text":"string","status":"correct","feedback":"string"}],"youtube_topics":[{"title":"string","search_query":"string"}]}`;
+
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: imgType, data: imgData } }] }],
+        generationConfig: { responseMimeType: "application/json" }
+      })
+    });
+    const data = await res.json();
+    if (data.error) {
+      if (model.includes("pro")) {
+        throw new Error("Deep Reasoning Mode requires Gemini Pro API access on your key. Switch to Standard Mode or check your AI Studio plan. (" + data.error.message + ")");
+      }
+      throw new Error(data.error.message);
+    }
+    let txt = data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "");
+    show(JSON.parse(txt));
+    msg.textContent = "Done!";
+  } catch (err) {
+    msg.textContent = "Error: " + err.message;
+  }
+}
+
+function runDemo() {
+  document.getElementById("msg").textContent = "Sample diagnosis loaded:";
+  show({
+    problem_detected: "Solve for x: 2x + 5 = 15",
+    steps: [
+      { step_number: 1, student_text: "2x + 5 = 15", status: "correct", feedback: "Equation copied accurately." },
+      { step_number: 2, student_text: "2x = 20", status: "incorrect", feedback: "Sign error! Subtract 5 from both sides instead of adding: 2x = 10." },
+      { step_number: 3, student_text: "x = 10", status: "incorrect", feedback: "Using 2x = 10, divide by 2 to get x = 5." }
+    ],
+    youtube_topics: [
+      { title: "Solving Two-Step Linear Equations", search_query: "solving two step equations algebra" },
+      { title: "Fixing Sign Mistakes in Algebra", search_query: "sign mistakes linear equations algebra" }
+    ]
+  });
+}
+
+function show(d) {
+  document.getElementById("out").style.display = "block";
+  document.getElementById("prob").textContent = "Problem: " + d.problem_detected;
+  document.getElementById("steps").innerHTML = d.steps.map(s => `
+    <div class="step ${s.status === "correct" ? "ok" : "bad"}">
+      <b>${s.status === "correct" ? "✅ Step " + s.step_number + " (Correct)" : "❌ Step " + s.step_number + " (Fix Needed)"}</b>
+      <div style="font-family:monospace;font-size:1.1em;margin:4px 0;">${s.student_text}</div>
+      <div>${s.feedback}</div>
+    </div>`).join("");
+  document.getElementById("yt").innerHTML = (d.youtube_topics || []).map(y => `
+    <a class="yt" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(y.search_query)}">
+      ▶ ${y.title}
+    </a>`).join("");
+}
+</script>
+</body>
+</html>
