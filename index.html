@@ -25,10 +25,10 @@
   <p style="margin:0 0 12px;color:#94a3b8;">Upload a photo of your solution. Green = correct, Red = mistake + fix.</p>
   <input type="password" id="key" placeholder="Paste Gemini API Key (AIza...)" />
   <select id="mode">
-    <option value="gemini-3.5-flash-lite">Standard Mode — Fast (Works with Free API Keys)</option>
-    <option value="gemini-3.5-pro">Deep Reasoning Mode — Olympiad & Grade 10–12 (Requires Gemini Pro API Access)</option>
+    <option value="standard">Standard Mode — Fast (Grades 1–9 Everyday Homework)</option>
+    <option value="deep">Deep Reasoning Mode — Olympiad & Grade 10–12 (Step-by-Step Verification)</option>
   </select>
-  <div class="note">Note: Deep Reasoning Mode requires an API key with Gemini Pro enabled; otherwise use Standard Mode.</div>
+  <div class="note">Deep Reasoning Mode solves the problem independently first to catch multi-step Olympiad traps.</div>
   <input type="file" id="pic" accept="image/*" capture="environment" />
   <img id="prev" alt="Preview" />
   <button onclick="runAI()">Analyze My Solution</button>
@@ -61,13 +61,21 @@ document.getElementById("pic").onchange = e => {
 
 async function runAI() {
   const key = document.getElementById("key").value.trim();
-  const model = document.getElementById("mode").value;
+  const mode = document.getElementById("mode").value;
   const msg = document.getElementById("msg");
   if (!key) return msg.textContent = "Paste your API key first (or click Try Instant Demo).";
   if (!imgData) return msg.textContent = "Select a photo first.";
-  msg.textContent = `Checking your steps with ${model}...`;
 
-  const prompt = `Analyze the handwritten/typed problem and solution in this image carefully. Check every step rigorously. Mark each step "correct" or "incorrect". For incorrect steps, explain what went wrong and what to do instead. Suggest 2 YouTube search queries. Return ONLY valid JSON: {"problem_detected":"string","steps":[{"step_number":1,"student_text":"string","status":"correct","feedback":"string"}],"youtube_topics":[{"title":"string","search_query":"string"}]}`;
+  const model = mode === "deep" ? "gemini-3.5-flash" : "gemini-3.5-flash-lite";
+  msg.textContent = mode === "deep"
+    ? "Running Deep Reasoning Mode (solving independently & verifying every step)..."
+    : "Checking your steps...";
+
+  const boost = mode === "deep"
+    ? "DEEP REASONING MODE: Solve the entire problem independently first from scratch. Verify every intermediate ratio, percentage change, unit conversion, and sign flip, and watch carefully for multi-step Olympiad traps before judging any student step. "
+    : "";
+
+  const prompt = `${boost}Analyze the handwritten/typed problem and solution in this image carefully. Mark each step "correct" or "incorrect". For incorrect steps, explain what went wrong and what to do instead. Suggest 2 YouTube search queries. Return ONLY valid JSON: {"problem_detected":"string","steps":[{"step_number":1,"student_text":"string","status":"correct","feedback":"string"}],"youtube_topics":[{"title":"string","search_query":"string"}]}`;
 
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
@@ -79,12 +87,7 @@ async function runAI() {
       })
     });
     const data = await res.json();
-    if (data.error) {
-      if (model.includes("pro")) {
-        throw new Error("Deep Reasoning Mode requires Gemini Pro API access on your key. Switch to Standard Mode or check your AI Studio plan. (" + data.error.message + ")");
-      }
-      throw new Error(data.error.message);
-    }
+    if (data.error) throw new Error(data.error.message);
     let txt = data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "");
     show(JSON.parse(txt));
     msg.textContent = "Done!";
@@ -119,10 +122,4 @@ function show(d) {
       <div>${s.feedback}</div>
     </div>`).join("");
   document.getElementById("yt").innerHTML = (d.youtube_topics || []).map(y => `
-    <a class="yt" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(y.search_query)}">
-      ▶ ${y.title}
-    </a>`).join("");
-}
-</script>
-</body>
-</html>
+    <a class="yt
