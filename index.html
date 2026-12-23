@@ -59,7 +59,9 @@
     color: var(--ink);
     background-color: var(--bg);
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 255, 255, 0.9), transparent 70%),
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 255, 255, 0.95), transparent 70%),
+      radial-gradient(circle at 12% 28%, rgba(219, 234, 254, 0.45), transparent 42%),
+      radial-gradient(circle at 88% 78%, rgba(209, 250, 229, 0.40), transparent 44%),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
@@ -155,8 +157,10 @@
   }
 
   .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px) saturate(1.25);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    border: 1px solid rgba(228, 225, 217, 0.92);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
   }
@@ -167,16 +171,66 @@
     position: sticky;
     top: 84px;
   }
-  .panel-title {
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
     margin: 0 0 16px;
-    font-size: 0.78rem;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-title {
+    margin: 0;
+    font-size: 0.76rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--ink-muted);
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
   }
+
+  /* Credits / BYOK Badge Pill */
+  .credits-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    border: 1px solid var(--hint-border);
+    background: rgba(255, 251, 235, 0.9);
+    color: var(--hint-text);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+  }
+  .credits-badge:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+  .credits-badge .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d97706;
+    flex-shrink: 0;
+  }
+  .credits-badge.is-byok {
+    border-color: var(--ok-border);
+    background: rgba(240, 253, 248, 0.92);
+    color: var(--ok-text);
+  }
+  .credits-badge.is-byok .badge-dot { background: var(--ok-solid); }
+  .credits-badge.is-empty {
+    border-color: var(--bad-border);
+    background: rgba(255, 245, 246, 0.92);
+    color: var(--bad-text);
+  }
+  .credits-badge.is-empty .badge-dot { background: var(--bad-solid); }
 
   .field { margin-bottom: 16px; }
   .field-label {
@@ -896,6 +950,242 @@
     gap: 8px;
   }
 
+  /* Frosted Glassmorphic Paywall Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    padding: 20px;
+    align-items: center;
+    justify-content: center;
+    background: rgba(24, 24, 27, 0.42);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: fadeIn 0.18s ease;
+  }
+  .modal-backdrop.is-open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 540px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    padding: 26px;
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(22px) saturate(1.3);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 24px 60px rgba(24, 24, 27, 0.22), 0 1px 2px rgba(24, 24, 27, 0.08);
+    animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .modal-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--bad-text);
+    margin-bottom: 4px;
+  }
+  .modal-kicker.is-info { color: var(--ink-muted); }
+  .modal-title {
+    margin: 0;
+    font-size: 1.28rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .modal-sub {
+    margin: 4px 0 0;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+    line-height: 1.45;
+  }
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--ink-secondary);
+    padding: 0;
+  }
+  .modal-close:hover { background: var(--bg-subtle); color: var(--ink); }
+
+  /* Modal Tabs */
+  .modal-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: rgba(239, 237, 231, 0.85);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    height: 36px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0 10px;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.is-active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+  .tab-btn:active { transform: none; }
+
+  .tab-panel { display: none; }
+  .tab-panel.is-active { display: block; }
+
+  /* Pricing Cards */
+  .plan-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .plan-card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.82);
+  }
+  .plan-card.is-featured {
+    border-color: var(--ink);
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(24, 24, 27, 0.08);
+  }
+  .plan-badge {
+    align-self: flex-start;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .plan-badge.is-alt {
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+  }
+  .plan-name {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .plan-price {
+    margin: 6px 0 4px;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .plan-price span {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    letter-spacing: 0;
+  }
+  .plan-perks {
+    list-style: none;
+    margin: 10px 0 16px;
+    padding: 0;
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .plan-perks li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .plan-perks svg { color: var(--ok-solid); flex-shrink: 0; }
+  .plan-card .btn-primary,
+  .plan-card .btn-secondary {
+    margin-top: 0;
+    height: 40px;
+    font-size: 0.84rem;
+  }
+  .pay-note {
+    margin-top: 14px;
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  /* BYOK Tab */
+  .byok-box {
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(250, 249, 246, 0.9);
+  }
+  .byok-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--link);
+    text-decoration: none;
+  }
+  .byok-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .byok-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .byok-actions .btn-primary {
+    margin-top: 0;
+    flex: 1;
+    height: 42px;
+  }
+  .byok-actions .btn-ghost {
+    height: 42px;
+    padding: 0 14px;
+  }
+  #modalMsg {
+    margin-top: 12px;
+    min-height: 18px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    text-align: center;
+  }
+  #modalMsg.is-ok { color: var(--ok-text); }
+  #modalMsg.is-err { color: var(--bad-text); }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes modalPop {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
   @keyframes scan {
     0% { top: 0%; }
     50% { top: calc(100% - 3px); }
@@ -930,6 +1220,10 @@
     .step-node { width: 24px; height: 24px; margin-top: 13px; }
     .step-card { padding: 13px 14px; }
     input[type="text"], input[type="password"], select { font-size: 0.85rem; }
+    .modal-backdrop { padding: 12px; }
+    .modal-card { padding: 20px 16px; border-radius: 16px; }
+    .plan-grid { grid-template-columns: 1fr; }
+    .byok-actions { flex-direction: column; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -969,12 +1263,18 @@
     <div class="workbench">
       <!-- Left Control Rail -->
       <aside class="panel controls-panel" aria-label="Analysis controls">
-        <div class="panel-title">Analyze Work</div>
+        <div class="panel-head">
+          <div class="panel-title">Analyze Work</div>
+          <button type="button" id="creditsBadge" class="credits-badge" onclick="openPaywall()" title="View plans or manage your API key">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span id="creditsBadgeText">5 Free Scans Left</span>
+          </button>
+        </div>
 
         <div class="field">
           <label class="field-label" for="key">
             <span>Gemini API Key</span>
-            <span class="field-hint">Saved locally</span>
+            <span class="field-hint">Optional &middot; BYOK</span>
           </label>
           <div class="key-row">
             <div class="key-wrap">
@@ -1113,24 +1413,223 @@
     </footer>
   </main>
 
+  <!-- Smart Paywall / BYOK Modal -->
+  <div id="paywallModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="paywallTitle" onclick="handleBackdropClick(event)">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div id="paywallKicker" class="modal-kicker is-info">Credits &amp; Plans</div>
+          <h2 id="paywallTitle" class="modal-title">Keep diagnosing without limits</h2>
+          <p id="paywallSub" class="modal-sub">Upgrade for instant hosted scans or plug in your own free Gemini API key forever.</p>
+        </div>
+        <button type="button" class="modal-close" onclick="closePaywall()" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-tabs" role="tablist" aria-label="Plan options">
+        <button type="button" id="tabBtnUpgrade" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="tabUpgrade" onclick="switchPaywallTab('upgrade')">Upgrade Plan</button>
+        <button type="button" id="tabBtnByok" class="tab-btn" role="tab" aria-selected="false" aria-controls="tabByok" onclick="switchPaywallTab('byok')">Bring Your Own Key</button>
+      </div>
+
+      <!-- Tab 1: Upgrade Plan -->
+      <div id="tabUpgrade" class="tab-panel is-active" role="tabpanel" aria-labelledby="tabBtnUpgrade">
+        <div class="plan-grid">
+          <div class="plan-card is-featured">
+            <span class="plan-badge">Most Popular</span>
+            <div class="plan-name">Pro Pack</div>
+            <div class="plan-price">&#8377;99 <span>/ 50 scans</span></div>
+            <ul class="plan-perks">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>No API key setup needed</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Deep Reasoning Mode</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Credits never expire</li>
+            </ul>
+            <button type="button" class="btn-primary" onclick="openCheckout('pro_pack_50')">Upgrade Now</button>
+          </div>
+
+          <div class="plan-card">
+            <span class="plan-badge is-alt">Monthly</span>
+            <div class="plan-name">Student Pro</div>
+            <div class="plan-price">&#8377;199 <span>/ month</span></div>
+            <ul class="plan-perks">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Unlimited hosted scans</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Priority Olympiad speed</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Cancel anytime</li>
+            </ul>
+            <button type="button" class="btn-secondary" onclick="openCheckout('monthly_unlimited')">Upgrade Monthly</button>
+          </div>
+        </div>
+        <div class="pay-note">Secure checkout placeholder — ready for Razorpay / UPI or Stripe integration.</div>
+      </div>
+
+      <!-- Tab 2: Bring Your Own Key -->
+      <div id="tabByok" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnByok">
+        <div class="byok-box">
+          <label class="field-label" for="modalKey">
+            <span>Your Gemini API Key (Free Forever)</span>
+            <span class="field-hint">Stored locally</span>
+          </label>
+          <div class="key-row">
+            <div class="key-wrap">
+              <input type="password" id="modalKey" class="key-input" placeholder="Paste AIza... API key" autocomplete="off" spellcheck="false" />
+              <button type="button" class="icon-btn" id="modalToggleKeyBtn" onclick="toggleKeyVisibility('modalKey', 'modalToggleKeyBtn', 'modalEyeIcon')" aria-label="Show API key" title="Show API key">
+                <svg id="modalEyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <a class="byok-link" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">
+            Get a free Gemini API key on Google AI Studio
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+          <div class="byok-actions">
+            <button type="button" class="btn-primary" onclick="saveModalKey()">Save Key &amp; Continue</button>
+            <button type="button" class="btn-ghost" onclick="clearKey(true)">Clear Key</button>
+          </div>
+        </div>
+        <div class="pay-note">Calls go directly from your browser to Google Gemini—zero free credits deducted.</div>
+      </div>
+
+      <div id="modalMsg" aria-live="polite"></div>
+    </div>
+  </div>
+
 <script>
+// === CONFIGURATION (Swap these values before launching to production) ===
+const BACKEND_PROXY_URL = "https://your-worker.workers.dev/analyze";
+const FREE_TIER_DEFAULT_CREDITS = 5; // Preview default — swap with Supabase / Cloudflare Worker balance in production
+const CREDITS_STORAGE_KEY = "md_free_credits";
+const API_KEY_STORAGE_KEY = "md_api_key";
+
 let imgData = "", imgType = "image/jpeg";
 const keyInput = document.getElementById("key");
+const modalKeyInput = document.getElementById("modalKey");
 const msgEl = document.getElementById("msg");
+const modalMsgEl = document.getElementById("modalMsg");
 
-keyInput.value = localStorage.getItem("md_api_key") || "";
-keyInput.addEventListener("input", () => localStorage.setItem("md_api_key", keyInput.value.trim()));
+// Hydrate BYOK API key & keep card + modal inputs synchronized
+const initialKey = localStorage.getItem(API_KEY_STORAGE_KEY) || "";
+keyInput.value = initialKey;
+modalKeyInput.value = initialKey;
+keyInput.addEventListener("input", () => {
+  const val = keyInput.value.trim();
+  if (val) localStorage.setItem(API_KEY_STORAGE_KEY, val);
+  else localStorage.removeItem(API_KEY_STORAGE_KEY);
+  modalKeyInput.value = keyInput.value;
+  renderCreditsBadge();
+});
 
 function setStatus(text, tone = "") {
   msgEl.textContent = text;
   msgEl.className = tone ? `is-${tone}` : "";
 }
+function setModalStatus(text, tone = "") {
+  modalMsgEl.textContent = text;
+  modalMsgEl.className = tone ? `is-${tone}` : "";
+}
 
-function toggleKeyVisibility() {
-  const btn = document.getElementById("toggleKeyBtn");
-  const icon = document.getElementById("eyeIcon");
-  const showing = keyInput.type === "text";
-  keyInput.type = showing ? "password" : "text";
+// Client-side preview credit counter (replace with server-side balance check from Supabase / Cloudflare Worker)
+function getCredits() {
+  const raw = localStorage.getItem(CREDITS_STORAGE_KEY);
+  if (raw === null) {
+    localStorage.setItem(CREDITS_STORAGE_KEY, String(FREE_TIER_DEFAULT_CREDITS));
+    return FREE_TIER_DEFAULT_CREDITS;
+  }
+  const n = Number.parseInt(raw, 10);
+  return Number.isFinite(n) && n >= 0 ? n : FREE_TIER_DEFAULT_CREDITS;
+}
+function setCredits(count) {
+  const safe = Math.max(0, Number.parseInt(count, 10) || 0);
+  localStorage.setItem(CREDITS_STORAGE_KEY, String(safe));
+  renderCreditsBadge();
+  return safe;
+}
+function renderCreditsBadge() {
+  const badge = document.getElementById("creditsBadge");
+  const text = document.getElementById("creditsBadgeText");
+  const hasKey = Boolean(keyInput.value.trim());
+  if (hasKey) {
+    badge.className = "credits-badge is-byok";
+    text.textContent = "BYOK Mode — Unlimited";
+    return;
+  }
+  const credits = getCredits();
+  if (credits <= 0) {
+    badge.className = "credits-badge is-empty";
+    text.textContent = "0 Free Scans · Upgrade";
+  } else {
+    badge.className = "credits-badge";
+    text.textContent = `${credits} Free ${credits === 1 ? "Scan" : "Scans"} Left`;
+  }
+}
+renderCreditsBadge();
+
+// Smart Paywall / BYOK Modal Controls
+function openPaywall(defaultTab, outOfCredits = false) {
+  const modal = document.getElementById("paywallModal");
+  const kicker = document.getElementById("paywallKicker");
+  const title = document.getElementById("paywallTitle");
+  const sub = document.getElementById("paywallSub");
+  modalKeyInput.value = keyInput.value;
+  setModalStatus("");
+
+  if (outOfCredits) {
+    kicker.textContent = "Free Scans Used Up";
+    kicker.className = "modal-kicker";
+    title.textContent = "You've reached 0 free scans";
+    sub.textContent = "Upgrade to keep using hosted scans or add your own Gemini API key for free unlimited use.";
+  } else {
+    kicker.textContent = "Credits & Plans";
+    kicker.className = "modal-kicker is-info";
+    title.textContent = "Keep diagnosing without limits";
+    sub.textContent = "Upgrade for instant hosted scans or plug in your own free Gemini API key forever.";
+  }
+
+  const targetTab = defaultTab || (keyInput.value.trim() ? "byok" : "upgrade");
+  switchPaywallTab(targetTab);
+  modal.classList.add("is-open");
+}
+function closePaywall() {
+  document.getElementById("paywallModal").classList.remove("is-open");
+}
+function handleBackdropClick(e) {
+  if (e.target && e.target.id === "paywallModal") closePaywall();
+}
+function switchPaywallTab(tab) {
+  const isUpgrade = tab === "upgrade";
+  document.getElementById("tabBtnUpgrade").classList.toggle("is-active", isUpgrade);
+  document.getElementById("tabBtnUpgrade").setAttribute("aria-selected", String(isUpgrade));
+  document.getElementById("tabBtnByok").classList.toggle("is-active", !isUpgrade);
+  document.getElementById("tabBtnByok").setAttribute("aria-selected", String(!isUpgrade));
+  document.getElementById("tabUpgrade").classList.toggle("is-active", isUpgrade);
+  document.getElementById("tabByok").classList.toggle("is-active", !isUpgrade);
+  setModalStatus("");
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closePaywall();
+});
+
+// Placeholder checkout handler — plug in Razorpay / UPI or Stripe Checkout here
+function openCheckout(planId = "pro_pack_50") {
+  const label = planId === "monthly_unlimited" ? "Student Pro (₹199 / month)" : "Pro Pack (₹99 / 50 scans)";
+  setModalStatus(`Checkout for ${label} isn't wired yet — plug in Razorpay or Stripe inside openCheckout().`, "err");
+}
+
+function saveModalKey() {
+  const val = modalKeyInput.value.trim();
+  if (!val) return setModalStatus("Paste your Gemini API key first.", "err");
+  localStorage.setItem(API_KEY_STORAGE_KEY, val);
+  keyInput.value = val;
+  renderCreditsBadge();
+  setStatus("BYOK key saved — unlimited mode active.", "ok");
+  closePaywall();
+}
+
+function toggleKeyVisibility(inputId = "key", btnId = "toggleKeyBtn", iconId = "eyeIcon") {
+  const input = document.getElementById(inputId);
+  const btn = document.getElementById(btnId);
+  const icon = document.getElementById(iconId);
+  const showing = input.type === "text";
+  input.type = showing ? "password" : "text";
   btn.setAttribute("aria-label", showing ? "Show API key" : "Hide API key");
   btn.setAttribute("title", showing ? "Show API key" : "Hide API key");
   icon.innerHTML = showing
@@ -1138,10 +1637,13 @@ function toggleKeyVisibility() {
     : '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>';
 }
 
-function clearKey() {
-  localStorage.removeItem("md_api_key");
+function clearKey(fromModal = false) {
+  localStorage.removeItem(API_KEY_STORAGE_KEY);
   keyInput.value = "";
+  modalKeyInput.value = "";
+  renderCreditsBadge();
   setStatus("Saved API key cleared.");
+  if (fromModal) setModalStatus("Saved API key cleared. Back on free credit tier.", "ok");
 }
 
 function getDNA() {
@@ -1205,38 +1707,68 @@ function loadImageFile(f) {
 }
 
 async function runAI() {
-  const key = keyInput.value.trim();
+  const userKey = keyInput.value.trim();
   const mode = document.getElementById("mode").value;
   const box = document.getElementById("previewBox");
-  if (!key) return setStatus("Paste your API key first, or try the Instant Demo.", "err");
+
+  // Trigger Smart Paywall when free credits hit 0 and no BYOK key is saved
+  if (!userKey && getCredits() <= 0) {
+    openPaywall("upgrade", true);
+    return setStatus("No free scans left. Upgrade or enter your own API key.", "err");
+  }
   if (!imgData) return setStatus("Upload a photo of your solution first.", "err");
 
   const model = mode === "deep" ? "gemini-3.5-flash" : "gemini-3.5-flash-lite";
+  const boost = mode === "deep"
+    ? "DEEP REASONING MODE: Solve the problem independently from scratch first. Verify every intermediate ratio, percentage change, unit conversion, and sign flip before judging any student step. "
+    : "";
+  const prompt = `${boost}Analyze the handwritten/typed problem and solution in this image carefully. Mark each step "correct" or "incorrect". For incorrect steps, provide: (1) a short "error_type" (e.g. "Sign Error", "Unit Conversion", "Formula Recall", "Calculation"), (2) a subtle "hint" without giving away the answer, and (3) a clear "feedback" explaining what went wrong and what to do instead. Suggest 2 YouTube search queries. Return ONLY valid JSON: {"problem_detected":"string","steps":[{"step_number":1,"student_text":"string","status":"correct","error_type":"","hint":"","feedback":"string"}],"youtube_topics":[{"title":"string","search_query":"string"}]}`;
+
+  // Route 1: Free Credits -> Hosted Cloudflare Worker proxy (deduct 1 credit on success)
+  if (!userKey && BACKEND_PROXY_URL.includes("your-worker.workers.dev")) {
+    return setStatus("Hosted free-tier backend isn't configured yet. Try the Instant Demo or enter your own API key for unlimited BYOK scans.", "err");
+  }
+
   box.classList.add("scanning");
   setStatus(mode === "deep"
     ? "Solving independently & verifying every step..."
     : "Scanning your handwritten steps...");
 
-  const boost = mode === "deep"
-    ? "DEEP REASONING MODE: Solve the problem independently from scratch first. Verify every intermediate ratio, percentage change, unit conversion, and sign flip before judging any student step. "
-    : "";
-
-  const prompt = `${boost}Analyze the handwritten/typed problem and solution in this image carefully. Mark each step "correct" or "incorrect". For incorrect steps, provide: (1) a short "error_type" (e.g. "Sign Error", "Unit Conversion", "Formula Recall", "Calculation"), (2) a subtle "hint" without giving away the answer, and (3) a clear "feedback" explaining what went wrong and what to do instead. Suggest 2 YouTube search queries. Return ONLY valid JSON: {"problem_detected":"string","steps":[{"step_number":1,"student_text":"string","status":"correct","error_type":"","hint":"","feedback":"string"}],"youtube_topics":[{"title":"string","search_query":"string"}]}`;
-
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: imgType, data: imgData } }] }],
-        generationConfig: { responseMimeType: "application/json" }
-      })
-    });
-    const data = await res.json();
-    if (data.error) throw new Error(data.error.message);
-    let txt = data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "");
-    show(JSON.parse(txt), true);
-    setStatus("Diagnosis complete.", "ok");
+    let parsed;
+    if (userKey) {
+      // Route 2: BYOK -> Direct browser call to Gemini (zero credits deducted)
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(userKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: imgType, data: imgData } }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      const txt = data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "");
+      parsed = JSON.parse(txt);
+      show(parsed, true);
+      setStatus("Diagnosis complete (BYOK — no credits used).", "ok");
+    } else {
+      // Route 1: Free Tier -> Backend Proxy Worker
+      const res = await fetch(BACKEND_PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode, model, prompt, imageData: imgData, mimeType: imgType })
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error?.message || data.error || "Backend scan failed.");
+      parsed = data.result || JSON.parse(
+        data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "")
+      );
+      show(parsed, true);
+      const nextCredits = typeof data.remainingCredits === "number" ? data.remainingCredits : getCredits() - 1;
+      setCredits(nextCredits);
+      setStatus(`Diagnosis complete (${nextCredits} free ${nextCredits === 1 ? "scan" : "scans"} left).`, "ok");
+    }
   } catch (err) {
     setStatus("Error: " + err.message, "err");
   } finally {
