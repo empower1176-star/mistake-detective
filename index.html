@@ -3,48 +3,333 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Mistake Detective</title>
+<title>Mistake Detective — Visual AI Diagnostic Tutor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
-  body { font-family: sans-serif; background: #0f172a; color: #f8fafc; max-width: 720px; margin: 24px auto; padding: 0 16px; }
-  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-  input, select, button { width: 100%; padding: 10px; margin: 8px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; font-size: 0.95rem; }
-  button { background: #38bdf8; color: #0f172a; font-weight: bold; border: none; cursor: pointer; }
-  button.demo { background: #334155; color: #fff; }
-  .note { font-size: 0.82rem; color: #94a3b8; margin: -2px 0 8px; }
-  img { max-width: 100%; max-height: 240px; display: none; margin: 10px auto; border-radius: 8px; }
-  .step { padding: 12px; border-radius: 8px; margin: 10px 0; border-left: 6px solid; }
-  .ok { background: #064e3b; border-color: #10b981; }
-  .bad { background: #7f1d1d; border-color: #ef4444; }
-  .yt { display: block; padding: 10px; margin: 8px 0; background: #0f172a; border: 1px solid #ef4444; border-radius: 8px; color: #fff; text-decoration: none; }
+  :root {
+    --bg: #070b14;
+    --card: rgba(15, 23, 42, 0.72);
+    --border: rgba(148, 163, 184, 0.18);
+    --cyan: #38bdf8;
+    --violet: #818cf8;
+    --green: #10b981;
+    --red: #f43f5e;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.18), transparent 38%),
+      radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.16), transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10), transparent 45%),
+      linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    padding: 32px 16px 64px;
+  }
+
+  .wrap { max-width: 780px; margin: 0 auto; }
+
+  /* Header */
+  .hero { text-align: center; margin-bottom: 24px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd; font-size: 0.78rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .badge-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--cyan); box-shadow: 0 0 10px var(--cyan);
+    animation: pulse 2s infinite;
+  }
+  h1 {
+    margin: 0; font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 700;
+    letter-spacing: -0.03em;
+    background: linear-gradient(120deg, #f8fafc 20%, #38bdf8 60%, #818cf8 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .subtitle { color: var(--muted); font-size: 1rem; margin: 8px auto 0; max-width: 540px; line-height: 1.5; }
+
+  /* Glass Cards */
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+
+  label { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
+
+  input, select {
+    width: 100%; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(7, 11, 20, 0.75);
+    color: var(--text); font-family: inherit; font-size: 0.95rem;
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+  }
+
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { flex: 1; }
+
+  /* Buttons */
+  button {
+    font-family: inherit; font-weight: 600; font-size: 0.95rem;
+    border-radius: 10px; border: none; cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  button:active { transform: translateY(1px) scale(0.99); }
+
+  .btn-primary {
+    width: 100%; padding: 13px 16px; margin-top: 14px;
+    color: #070b14;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    box-shadow: 0 10px 25px rgba(56, 189, 248, 0.28);
+  }
+  .btn-primary:hover { box-shadow: 0 14px 30px rgba(56, 189, 248, 0.42); }
+
+  .btn-demo {
+    width: 100%; padding: 12px 16px; margin-top: 10px;
+    color: #e2e8f0;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+  .btn-demo:hover { border-color: var(--cyan); color: #fff; }
+
+  .btn-ghost {
+    padding: 12px 14px; background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(148, 163, 184, 0.25); color: #cbd5e1;
+  }
+  .btn-ghost:hover { border-color: var(--red); color: #fda4af; }
+
+  .btn-small { padding: 7px 13px; font-size: 0.82rem; border-radius: 8px; margin: 8px 8px 0 0; }
+  .btn-hint { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; }
+  .btn-fix { background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(244, 63, 94, 0.5); color: #fecdd3; }
+
+  .note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+  /* Upload Zone + Laser Scanner */
+  .dropzone {
+    position: relative; margin-top: 14px; padding: 20px;
+    border: 1.5px dashed rgba(56, 189, 248, 0.45);
+    border-radius: 14px; text-align: center;
+    background: rgba(7, 11, 20, 0.55);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .dropzone:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.06); }
+  .dropzone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .drop-text { color: #cbd5e1; font-size: 0.92rem; }
+  .drop-text span { color: var(--cyan); font-weight: 600; }
+
+  .preview-box {
+    position: relative; display: none; margin: 14px auto 0; max-width: 100%;
+    border-radius: 12px; overflow: hidden; border: 1px solid rgba(56, 189, 248, 0.35);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+  .preview-box img { display: block; width: 100%; max-height: 260px; object-fit: contain; background: #070b14; }
+  .scanner {
+    display: none; position: absolute; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, transparent, var(--cyan), #a5f3fc, var(--cyan), transparent);
+    box-shadow: 0 0 18px 4px rgba(56, 189, 248, 0.65);
+    animation: scan 1.6s ease-in-out infinite;
+  }
+  .scanning .scanner { display: block; }
+
+  /* Status Banner */
+  #msg { margin-top: 12px; font-size: 0.9rem; font-weight: 600; color: var(--cyan); text-align: center; min-height: 20px; }
+
+  /* Mistake DNA Pills */
+  .dna-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .dna-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #e0f2fe;
+  }
+
+  /* Accuracy Meter */
+  .meter-wrap { margin: 12px 0 18px; }
+  .meter-top { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+  .meter { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
+  .meter-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--green), var(--cyan)); transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* Step Cards */
+  .step {
+    padding: 15px 16px; border-radius: 14px; margin: 12px 0;
+    border: 1px solid transparent; border-left: 5px solid;
+    opacity: 0; transform: translateY(12px);
+    animation: slideIn 0.4s ease forwards;
+  }
+  .step.ok {
+    background: rgba(16, 185, 129, 0.09);
+    border-color: rgba(16, 185, 129, 0.25);
+    border-left-color: var(--green);
+  }
+  .step.bad {
+    background: rgba(244, 63, 94, 0.09);
+    border-color: rgba(244, 63, 94, 0.28);
+    border-left-color: var(--red);
+  }
+  .step-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.02em; }
+  .tag {
+    font-size: 0.72rem; padding: 3px 9px; border-radius: 999px;
+    background: rgba(244, 63, 94, 0.22); color: #fecdd3; border: 1px solid rgba(244, 63, 94, 0.4);
+  }
+  .math {
+    font-family: 'JetBrains Mono', monospace; font-size: 1.08rem;
+    margin: 10px 0 6px; padding: 8px 10px; border-radius: 8px;
+    background: rgba(7, 11, 20, 0.55); color: #f8fafc; overflow-x: auto;
+  }
+  .hidden-box {
+    display: none; margin-top: 10px; padding: 10px 12px;
+    border-radius: 8px; background: rgba(7, 11, 20, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    font-size: 0.9rem; line-height: 1.45; color: #e2e8f0;
+  }
+
+  /* YouTube Cards */
+  .yt {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; margin: 10px 0; border-radius: 12px;
+    background: rgba(7, 11, 20, 0.65);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    color: var(--text); text-decoration: none;
+    transition: transform 0.15s, border-color 0.2s, background 0.2s;
+  }
+  .yt:hover { transform: translateX(4px); border-color: var(--cyan); background: rgba(56, 189, 248, 0.08); }
+  .yt-icon {
+    width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+    background: rgba(244, 63, 94, 0.2); display: grid; place-items: center; color: #fb7185;
+  }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @keyframes scan { 0% { top: 0%; } 50% { top: calc(100% - 4px); } 100% { top: 0%; } }
+  @keyframes slideIn { to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
 <body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badge"><span class="badge-dot"></span> AI Visual Diagnostic Tutor</div>
+    <h1>Mistake Detective</h1>
+    <p class="subtitle">Snap your handwritten math or science work. See valid steps in green, catch exact traps in red, and unlock Hint-First coaching.</p>
+  </header>
 
-<div class="card">
-  <h2 style="margin:0 0 6px;color:#38bdf8;">Mistake Detective</h2>
-  <p style="margin:0 0 12px;color:#94a3b8;">Upload a photo of your solution. Green = correct, Red = mistake + fix.</p>
-  <input type="password" id="key" placeholder="Paste Gemini API Key (AIza...)" />
-  <select id="mode">
-    <option value="standard">Standard Mode — Fast (Grades 1–9 Everyday Homework)</option>
-    <option value="deep">Deep Reasoning Mode — Olympiad & Grade 10–12 (Step-by-Step Verification)</option>
-  </select>
-  <div class="note">Deep Reasoning Mode solves the problem independently first to catch multi-step Olympiad traps.</div>
-  <input type="file" id="pic" accept="image/*" capture="environment" />
-  <img id="prev" alt="Preview" />
-  <button onclick="runAI()">Analyze My Solution</button>
-  <button class="demo" onclick="runDemo()">Try Instant Demo (No Key Needed)</button>
-  <div id="msg" style="color:#38bdf8;margin-top:8px;font-weight:bold;"></div>
-</div>
+  <section class="card">
+    <label for="key">Gemini API Key (Saved Locally Once)</label>
+    <div class="row">
+      <input type="password" id="key" placeholder="Paste AIza... key (stays strictly in your browser)" />
+      <button class="btn-ghost" onclick="clearKey()" title="Clear saved key">Clear</button>
+    </div>
 
-<div id="out" class="card" style="display:none;">
-  <h3 id="prob" style="margin-top:0;"></h3>
-  <div id="steps"></div>
-  <h4>Recommended YouTube Tutorials</h4>
-  <div id="yt"></div>
+    <label for="mode">Reasoning Engine</label>
+    <select id="mode">
+      <option value="standard">Standard Mode — Fast Everyday Homework (Grades 1–9)</option>
+      <option value="deep">Deep Reasoning Mode — Olympiad &amp; Grade 10–12 Verification</option>
+    </select>
+
+    <div class="dropzone">
+      <input type="file" id="pic" accept="image/*" capture="environment" />
+      <div class="drop-text">Drop or <span>choose a photo</span> of your handwritten solution</div>
+    </div>
+
+    <div id="previewBox" class="preview-box">
+      <img id="prev" alt="Solution preview" />
+      <div class="scanner"></div>
+    </div>
+
+    <button class="btn-primary" onclick="runAI()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      Analyze My Solution
+    </button>
+    <button class="btn-demo" onclick="runDemo()">Try Instant Demo (No Key Needed)</button>
+    <div id="msg"></div>
+    <div class="note" style="text-align:center;">Your API key and photos stay inside your browser—nothing is stored on a server.</div>
+  </section>
+
+  <section id="dnaCard" class="card" style="display:none;">
+    <div class="dna-head">
+      <strong style="color:#38bdf8;font-size:0.92rem;">My Mistake DNA</strong>
+      <button class="btn-small btn-ghost" style="margin:0;padding:5px 10px;" onclick="resetDNA()">Reset</button>
+    </div>
+    <div id="dnaList" class="dna-list"></div>
+  </section>
+
+  <section id="out" class="card" style="display:none;">
+    <h3 id="prob" style="margin:0 0 8px;font-size:1.15rem;"></h3>
+    <div class="meter-wrap">
+      <div class="meter-top">
+        <span>Step Accuracy</span>
+        <span id="scoreText">0%</span>
+      </div>
+      <div class="meter"><div id="meterFill" class="meter-fill"></div></div>
+    </div>
+
+    <div id="steps"></div>
+
+    <h4 style="margin:20px 0 8px;color:#cbd5e1;">Recommended YouTube Tutorials</h4>
+    <div id="yt"></div>
+
+    <div class="note" style="margin-top:16px;">AI tutors can occasionally misread messy handwriting—always double-check final answers with your teacher.</div>
+  </section>
 </div>
 
 <script>
 let imgData = "", imgType = "image/jpeg";
+const keyInput = document.getElementById("key");
+keyInput.value = localStorage.getItem("md_api_key") || "";
+keyInput.addEventListener("input", () => localStorage.setItem("md_api_key", keyInput.value.trim()));
+
+function clearKey() {
+  localStorage.removeItem("md_api_key");
+  keyInput.value = "";
+  document.getElementById("msg").textContent = "Saved API key cleared.";
+}
+
+function getDNA() { return JSON.parse(localStorage.getItem("md_dna") || "{}"); }
+function saveDNA(steps) {
+  const dna = getDNA();
+  steps.forEach(s => {
+    if (s.status !== "correct" && s.error_type) dna[s.error_type] = (dna[s.error_type] || 0) + 1;
+  });
+  localStorage.setItem("md_dna", JSON.stringify(dna));
+  renderDNA();
+}
+function resetDNA() { localStorage.removeItem("md_dna"); renderDNA(); }
+function renderDNA() {
+  const entries = Object.entries(getDNA()).sort((a, b) => b[1] - a[1]);
+  const card = document.getElementById("dnaCard");
+  if (!entries.length) { card.style.display = "none"; return; }
+  card.style.display = "block";
+  document.getElementById("dnaList").innerHTML = entries
+    .map(([t, c]) => `<span class="pill">${t} &middot; ${c}</span>`).join("");
+}
+renderDNA();
 
 document.getElementById("pic").onchange = e => {
   const f = e.target.files[0];
@@ -53,29 +338,31 @@ document.getElementById("pic").onchange = e => {
   const r = new FileReader();
   r.onload = () => {
     document.getElementById("prev").src = r.result;
-    document.getElementById("prev").style.display = "block";
+    document.getElementById("previewBox").style.display = "block";
     imgData = r.result.split(",")[1];
   };
   r.readAsDataURL(f);
 };
 
 async function runAI() {
-  const key = document.getElementById("key").value.trim();
+  const key = keyInput.value.trim();
   const mode = document.getElementById("mode").value;
   const msg = document.getElementById("msg");
-  if (!key) return msg.textContent = "Paste your API key first (or click Try Instant Demo).";
-  if (!imgData) return msg.textContent = "Select a photo first.";
+  const box = document.getElementById("previewBox");
+  if (!key) return msg.textContent = "Paste your API key once (or click Try Instant Demo).";
+  if (!imgData) return msg.textContent = "Upload a photo first.";
 
   const model = mode === "deep" ? "gemini-3.5-flash" : "gemini-3.5-flash-lite";
+  box.classList.add("scanning");
   msg.textContent = mode === "deep"
-    ? "Running Deep Reasoning Mode (solving independently & verifying every step)..."
-    : "Checking your steps...";
+    ? "Scanning & verifying every step independently..."
+    : "Scanning your handwritten steps...";
 
   const boost = mode === "deep"
-    ? "DEEP REASONING MODE: Solve the entire problem independently first from scratch. Verify every intermediate ratio, percentage change, unit conversion, and sign flip, and watch carefully for multi-step Olympiad traps before judging any student step. "
+    ? "DEEP REASONING MODE: Solve the problem independently from scratch first. Verify every intermediate ratio, percentage change, unit conversion, and sign flip before judging any student step. "
     : "";
 
-  const prompt = `${boost}Analyze the handwritten/typed problem and solution in this image carefully. Mark each step "correct" or "incorrect". For incorrect steps, explain what went wrong and what to do instead. Suggest 2 YouTube search queries. Return ONLY valid JSON: {"problem_detected":"string","steps":[{"step_number":1,"student_text":"string","status":"correct","feedback":"string"}],"youtube_topics":[{"title":"string","search_query":"string"}]}`;
+  const prompt = `${boost}Analyze the handwritten/typed problem and solution in this image carefully. Mark each step "correct" or "incorrect". For incorrect steps, provide: (1) a short "error_type" (e.g. "Sign Error", "Unit Conversion", "Formula Recall", "Calculation"), (2) a subtle "hint" without giving away the answer, and (3) a clear "feedback" explaining what went wrong and what to do instead. Suggest 2 YouTube search queries. Return ONLY valid JSON: {"problem_detected":"string","steps":[{"step_number":1,"student_text":"string","status":"correct","error_type":"","hint":"","feedback":"string"}],"youtube_topics":[{"title":"string","search_query":"string"}]}`;
 
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
@@ -89,42 +376,84 @@ async function runAI() {
     const data = await res.json();
     if (data.error) throw new Error(data.error.message);
     let txt = data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "");
-    show(JSON.parse(txt));
-    msg.textContent = "Done!";
+    show(JSON.parse(txt), true);
+    msg.textContent = "Diagnosis complete!";
   } catch (err) {
     msg.textContent = "Error: " + err.message;
+  } finally {
+    box.classList.remove("scanning");
   }
 }
 
 function runDemo() {
-  document.getElementById("msg").textContent = "Sample diagnosis loaded:";
+  document.getElementById("msg").textContent = "Interactive demo loaded:";
   show({
     problem_detected: "Solve for x: 2x + 5 = 15",
     steps: [
-      { step_number: 1, student_text: "2x + 5 = 15", status: "correct", feedback: "Equation copied accurately." },
-      { step_number: 2, student_text: "2x = 20", status: "incorrect", feedback: "Sign error! Subtract 5 from both sides instead of adding: 2x = 10." },
-      { step_number: 3, student_text: "x = 10", status: "incorrect", feedback: "Using 2x = 10, divide by 2 to get x = 5." }
+      { step_number: 1, student_text: "2x + 5 = 15", status: "correct", error_type: "", hint: "", feedback: "Equation copied accurately." },
+      { step_number: 2, student_text: "2x = 20", status: "incorrect", error_type: "Sign Error", hint: "Check what happens to +5 when it crosses the equals sign.", feedback: "Subtract 5 from both sides instead of adding: 2x = 10." },
+      { step_number: 3, student_text: "x = 10", status: "incorrect", error_type: "Follow-Through", hint: "Re-divide using the corrected value of 2x.", feedback: "From 2x = 10, divide both sides by 2 to get x = 5." }
     ],
     youtube_topics: [
       { title: "Solving Two-Step Linear Equations", search_query: "solving two step equations algebra" },
       { title: "Fixing Sign Mistakes in Algebra", search_query: "sign mistakes linear equations algebra" }
     ]
-  });
+  }, false);
 }
 
-function show(d) {
+function toggleBox(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === "block" ? "none" : "block";
+}
+
+function show(d, recordDNA) {
+  const steps = d.steps || [];
+  if (recordDNA) saveDNA(steps);
+  const okCount = steps.filter(s => s.status === "correct").length;
+  const pct = steps.length ? Math.round((okCount / steps.length) * 100) : 0;
+
   document.getElementById("out").style.display = "block";
   document.getElementById("prob").textContent = "Problem: " + d.problem_detected;
-  document.getElementById("steps").innerHTML = d.steps.map(s => `
-    <div class="step ${s.status === "correct" ? "ok" : "bad"}">
-      <b>${s.status === "correct" ? "✅ Step " + s.step_number + " (Correct)" : "❌ Step " + s.step_number + " (Fix Needed)"}</b>
-      <div style="font-family:monospace;font-size:1.1em;margin:4px 0;">${s.student_text}</div>
-      <div>${s.feedback}</div>
-    </div>`).join("");
+  document.getElementById("scoreText").textContent = `${okCount} / ${steps.length} valid (${pct}%)`;
+  setTimeout(() => document.getElementById("meterFill").style.width = pct + "%", 50);
+
+  document.getElementById("steps").innerHTML = steps.map((s, i) => {
+    const delay = `style="animation-delay:${i * 90}ms"`;
+    if (s.status === "correct") {
+      return `<div class="step ok" ${delay}>
+        <div class="step-head" style="color:#6ee7b7;"><span>STEP ${s.step_number} &middot; VALID</span></div>
+        <div class="math">${s.student_text}</div>
+        <div style="font-size:0.9rem;color:#d1fae5;">${s.feedback}</div>
+      </div>`;
+    }
+    const hintId = `hint_${i}`, fixId = `fix_${i}`;
+    return `<div class="step bad" ${delay}>
+      <div class="step-head" style="color:#fda4af;">
+        <span>STEP ${s.step_number} &middot; NEEDS FIX</span>
+        ${s.error_type ? `<span class="tag">${s.error_type}</span>` : ""}
+      </div>
+      <div class="math">${s.student_text}</div>
+      <div>
+        ${s.hint ? `<button class="btn-small btn-hint" onclick="toggleBox('${hintId}')">Show Hint</button>` : ""}
+        <button class="btn-small btn-fix" onclick="toggleBox('${fixId}')">Reveal Full Fix</button>
+      </div>
+      ${s.hint ? `<div id="${hintId}" class="hidden-box"><strong>Hint:</strong> ${s.hint}</div>` : ""}
+      <div id="${fixId}" class="hidden-box"><strong>Fix:</strong> ${s.feedback}</div>
+    </div>`;
+  }).join("");
+
   document.getElementById("yt").innerHTML = (d.youtube_topics || []).map(y => `
     <a class="yt" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(y.search_query)}">
-      ▶ ${y.title}
+      <div class="yt-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <div>
+        <div style="font-weight:600;font-size:0.94rem;">${y.title}</div>
+        <div style="font-size:0.78rem;color:#94a3b8;">Search tutorial on YouTube</div>
+      </div>
     </a>`).join("");
+
+  document.getElementById("out").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 </script>
 </body>
