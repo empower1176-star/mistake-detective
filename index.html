@@ -2321,6 +2321,307 @@
     .sc-line-ans { background: rgba(236, 253, 245, 0.94); border-color: rgba(16, 185, 129, 0.45); }
     .sc-coaching-grid, .sc-reward-row { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
   }
+
+  /* Clipboard Paste Hint & Flash */
+  .dropzone.paste-flash {
+    border-color: var(--ok-solid);
+    background: var(--ok-bg);
+    box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.14);
+  }
+  .drop-paste-tip {
+    margin-top: 8px;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    text-align: center;
+    line-height: 1.4;
+  }
+  .drop-paste-tip kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  /* Floating Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 120;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.94);
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.28);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 14px) scale(0.96);
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  .toast-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #34d399;
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+  }
+  .toast.is-err .toast-dot {
+    background: #fb7185;
+    box-shadow: 0 0 10px rgba(251, 113, 133, 0.7);
+  }
+
+  /* Report Header Top Row & Save Study Card Button */
+  .report-head-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .report-head-top .report-label { margin-bottom: 0; }
+  .btn-save-card {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-muted);
+    color: var(--ink);
+    font-size: 0.76rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-save-card:hover:not(:disabled) {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #ffffff;
+  }
+  .btn-save-card:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  /* Off-Screen Dark-Glassmorphic Study Card (for PNG Export) */
+  .export-card-stage {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    width: 720px;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .export-card {
+    width: 720px;
+    padding: 36px;
+    color: #f1f5f9;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.22), transparent 44%),
+      radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.18), transparent 42%),
+      radial-gradient(circle at 75% 92%, rgba(244, 63, 94, 0.14), transparent 40%),
+      linear-gradient(155deg, #07101d 0%, #0b1628 52%, #0f172a 100%);
+    border-radius: 26px;
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  .ec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  .ec-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ec-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(16, 185, 129, 0.28));
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    flex-shrink: 0;
+  }
+  .ec-brand-name {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+  .ec-brand-sub {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+  .ec-score-pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6ee7b7;
+    white-space: nowrap;
+  }
+  .ec-problem-wrap {
+    margin-top: 22px;
+  }
+  .ec-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #7dd3fc;
+    margin-bottom: 6px;
+  }
+  .ec-problem {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    line-height: 1.3;
+  }
+  .ec-dna-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .ec-dna-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-right: 4px;
+  }
+  .ec-tag {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(244, 63, 94, 0.16);
+    border: 1px solid rgba(251, 113, 133, 0.42);
+    color: #fecdd3;
+  }
+  .ec-tag.is-clean {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(52, 211, 153, 0.42);
+    color: #a7f3d0;
+  }
+  .ec-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .ec-box {
+    padding: 18px 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(15, 23, 42, 0.62);
+  }
+  .ec-box.is-mistake {
+    background: rgba(136, 19, 55, 0.22);
+    border-color: rgba(251, 113, 133, 0.36);
+  }
+  .ec-box.is-fix {
+    background: rgba(6, 78, 59, 0.24);
+    border-color: rgba(52, 211, 153, 0.36);
+  }
+  .ec-box.is-twin {
+    background: rgba(12, 74, 110, 0.24);
+    border-color: rgba(56, 189, 248, 0.34);
+  }
+  .ec-box-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .ec-box.is-mistake .ec-box-label { color: #fda4af; }
+  .ec-box.is-fix .ec-box-label { color: #6ee7b7; }
+  .ec-box.is-twin .ec-box-label { color: #7dd3fc; }
+  .ec-mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.45;
+  }
+  .ec-body {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e2e8f0;
+  }
+  .ec-extra {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .ec-twin-meta {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(125, 211, 252, 0.2);
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+  .ec-twin-meta strong { color: #e0f2fe; }
+  .ec-foot {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .ec-foot strong { color: #cbd5e1; }
+
+  @media (max-width: 480px) {
+    .report-head-top { align-items: center; }
+    .btn-save-card { height: 30px; padding: 0 10px; font-size: 0.72rem; }
+  }
 </style>
 </head>
 <body>
@@ -2601,6 +2902,7 @@
             <div class="drop-sub">Snap handwritten or typed steps</div>
             <div id="fileName" class="file-name"></div>
           </div>
+          <div class="drop-paste-tip">Tip: Press <kbd>Ctrl+V</kbd> (or <kbd>Cmd+V</kbd>) to paste a screenshot.</div>
 
           <div id="previewBox" class="preview-box">
             <img id="prev" alt="Uploaded solution preview" />
@@ -2669,7 +2971,13 @@
         <!-- Diagnostic Report -->
         <section id="out" class="panel report-panel" aria-label="Diagnostic report">
           <div class="report-header">
-            <div class="report-label">Diagnostic Report</div>
+            <div class="report-head-top">
+              <div class="report-label">Diagnostic Report</div>
+              <button type="button" id="saveCardBtn" class="btn-save-card" onclick="saveStudyCard()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span id="saveCardLabel">Save Study Card</span>
+              </button>
+            </div>
             <h2 id="prob"></h2>
             <div class="meter-wrap">
               <div class="meter-top">
@@ -2814,6 +3122,11 @@
     </div>
   </div>
 
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastText"></span>
+  </div>
+
 <script>
 // === CONFIGURATION (Swap these values before launching to production) ===
 const BACKEND_PROXY_URL_BASE = "https://mistake-detective-api.empower1176.workers.dev";
@@ -2841,6 +3154,7 @@ function getCurrentUserId() {
 
 let imgData = "", imgType = "image/jpeg";
 let lastDiagnosis = null;
+let lastTwin = null;
 let isDemoReport = false;
 let googleInitialized = false;
 
@@ -3338,14 +3652,60 @@ document.getElementById("pic").onchange = e => {
   if (f) loadImageFile(f);
 };
 
-function loadImageFile(f) {
+let toastTimer = null;
+function showToast(message, tone = "ok") {
+  const toast = document.getElementById("toast");
+  const textEl = document.getElementById("toastText");
+  if (!toast || !textEl) return;
+  textEl.textContent = message;
+  toast.classList.toggle("is-err", tone === "err");
+  toast.classList.add("is-visible");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("is-visible");
+  }, 2600);
+}
+
+function isEditablePasteTarget(target) {
+  if (!target || typeof target !== "object") return false;
+  if (target.isContentEditable) return true;
+  const tag = String(target.tagName || "").toUpperCase();
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (typeof target.closest === "function") {
+    return Boolean(target.closest("input, textarea, select, [contenteditable='true'], [contenteditable='']"));
+  }
+  return false;
+}
+
+document.addEventListener("paste", e => {
+  if (isEditablePasteTarget(e.target)) return;
+  const items = e.clipboardData?.items;
+  if (!items || !items.length) return;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (item && item.type && item.type.startsWith("image/")) {
+      const file = item.getAsFile();
+      if (!file) continue;
+      e.preventDefault();
+      loadImageFile(file, "pasted-screenshot.png");
+      if (dropzone) {
+        dropzone.classList.add("paste-flash");
+        setTimeout(() => dropzone.classList.remove("paste-flash"), 900);
+      }
+      showToast("Image pasted from clipboard!", "ok");
+      return;
+    }
+  }
+});
+
+function loadImageFile(f, fallbackName = "Selected image") {
   imgType = f.type || "image/jpeg";
   const r = new FileReader();
   r.onload = () => {
     document.getElementById("prev").src = r.result;
     document.getElementById("previewBox").style.display = "block";
     const fn = document.getElementById("fileName");
-    fn.textContent = f.name || "Selected image";
+    fn.textContent = f.name || fallbackName;
     fn.style.display = "inline-block";
     imgData = r.result.split(",")[1];
     setStatus("Photo ready to analyze.");
@@ -3444,7 +3804,164 @@ async function runAI() {
   }
 }
 
+let html2CanvasPromise = null;
+function loadHtml2Canvas() {
+  if (typeof window.html2canvas === "function") return Promise.resolve(window.html2canvas);
+  if (html2CanvasPromise) return html2CanvasPromise;
+  html2CanvasPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+    s.async = true;
+    s.crossOrigin = "anonymous";
+    s.onload = () => {
+      if (typeof window.html2canvas === "function") resolve(window.html2canvas);
+      else {
+        html2CanvasPromise = null;
+        reject(new Error("Study card exporter failed to initialize."));
+      }
+    };
+    s.onerror = () => {
+      html2CanvasPromise = null;
+      reject(new Error("Could not load html2canvas from CDN. Check your connection."));
+    };
+    document.head.appendChild(s);
+  });
+  return html2CanvasPromise;
+}
+
+function buildStudyCardElement() {
+  const d = lastDiagnosis || {};
+  const steps = Array.isArray(d.steps) ? d.steps : [];
+  const okCount = steps.filter(s => s.status === "correct").length;
+  const pct = steps.length ? Math.round((okCount / steps.length) * 100) : 0;
+  const badSteps = steps.filter(s => s.status !== "correct");
+  const primaryBad = badSteps[0] || null;
+  const tags = [...new Set(badSteps.map(s => String(s.error_type || "").trim()).filter(Boolean))];
+  const dnaTagsHtml = tags.length
+    ? tags.map(t => `<span class="ec-tag">${esc(t)}</span>`).join("")
+    : `<span class="ec-tag is-clean">Clean Solve</span>`;
+
+  const stepSectionHtml = primaryBad
+    ? `
+      <div class="ec-box is-mistake">
+        <div class="ec-box-label">Mistake Detected &middot; Step ${esc(primaryBad.step_number)}${primaryBad.error_type ? ` &middot; ${esc(primaryBad.error_type)}` : ""}</div>
+        <div class="ec-mono">${esc(primaryBad.student_text)}</div>
+        ${badSteps.length > 1 ? `<div class="ec-extra">+${badSteps.length - 1} follow-up ${badSteps.length - 1 === 1 ? "step" : "steps"} flagged in full report</div>` : ""}
+      </div>
+      <div class="ec-box is-fix">
+        <div class="ec-box-label">Corrected Solution &amp; Takeaway</div>
+        <div class="ec-body">${esc(primaryBad.feedback || "Review this step and re-check the operation.")}</div>
+        ${badSteps.length > 1 && badSteps[badSteps.length - 1].feedback && badSteps[badSteps.length - 1] !== primaryBad
+          ? `<div class="ec-extra"><strong>Final step fix:</strong> ${esc(badSteps[badSteps.length - 1].feedback)}</div>`
+          : ""}
+      </div>
+    `
+    : `
+      <div class="ec-box is-fix">
+        <div class="ec-box-label">All Steps Verified Valid</div>
+        <div class="ec-body">Every step checked out cleanly. Keep practicing to lock in the method!</div>
+      </div>
+    `;
+
+  const twinHtml = lastTwin && lastTwin.problem
+    ? `
+      <div class="ec-box is-twin">
+        <div class="ec-box-label">Twin Practice Question</div>
+        <div class="ec-mono">${esc(lastTwin.problem)}</div>
+        ${lastTwin.hint || lastTwin.answer
+          ? `<div class="ec-twin-meta">
+              ${lastTwin.hint ? `<div><strong>Hint:</strong> ${esc(lastTwin.hint)}</div>` : ""}
+              ${lastTwin.answer ? `<div style="margin-top:4px;"><strong>Answer:</strong> ${esc(lastTwin.answer)}</div>` : ""}
+            </div>`
+          : ""}
+      </div>
+    `
+    : "";
+
+  const stage = document.createElement("div");
+  stage.className = "export-card-stage";
+  stage.setAttribute("aria-hidden", "true");
+  stage.innerHTML = `
+    <div class="export-card">
+      <div class="ec-head">
+        <div class="ec-brand">
+          <div class="ec-logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="10.5" cy="10.5" r="6" stroke="#FFFFFF" stroke-width="2.2"/>
+              <path d="M20 20L15.1 15.1" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M8.1 10.6L9.7 12.2L13 8.8" stroke="#34D399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="ec-brand-name">Mistake Detective</div>
+            <div class="ec-brand-sub">Visual AI Diagnostic Card</div>
+          </div>
+        </div>
+        <div class="ec-score-pill">${okCount} / ${steps.length} valid &middot; ${pct}%</div>
+      </div>
+      <div class="ec-problem-wrap">
+        <div class="ec-kicker">Problem</div>
+        <h3 class="ec-problem">${esc(d.problem_detected || "Solution Review")}</h3>
+        <div class="ec-dna-row">
+          <span class="ec-dna-label">Mistake DNA</span>
+          ${dnaTagsHtml}
+        </div>
+      </div>
+      <div class="ec-grid">
+        ${stepSectionHtml}
+        ${twinHtml}
+      </div>
+      <div class="ec-foot">
+        <span><strong>Mistake Detective</strong> &middot; Visual AI Diagnostic Tutor</span>
+        <span>Study Card</span>
+      </div>
+    </div>
+  `;
+  return stage;
+}
+
+async function saveStudyCard() {
+  if (!lastDiagnosis) {
+    showToast("Run a diagnosis or Instant Demo first.", "err");
+    return;
+  }
+  const btn = document.getElementById("saveCardBtn");
+  const label = document.getElementById("saveCardLabel");
+  if (btn) btn.disabled = true;
+  if (label) label.textContent = "Generating...";
+  let stage = null;
+  try {
+    const h2c = await loadHtml2Canvas();
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready.catch(() => {});
+    }
+    stage = buildStudyCardElement();
+    document.body.appendChild(stage);
+    const cardEl = stage.firstElementChild;
+    const canvas = await h2c(cardEl, {
+      scale: 2,
+      backgroundColor: "#07101d",
+      useCORS: true,
+      logging: false
+    });
+    const link = document.createElement("a");
+    link.download = "mistake-detective-card.png";
+    link.href = canvas.toDataURL("image/png");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    showToast("Study card saved!", "ok");
+  } catch (err) {
+    showToast(err?.message || "Could not export study card.", "err");
+  } finally {
+    if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
+    if (btn) btn.disabled = false;
+    if (label) label.textContent = "Save Study Card";
+  }
+}
+
 function renderTwinCard(twin) {
+  lastTwin = twin || null;
   const card = document.getElementById("twinCard");
   card.innerHTML = `
     <div class="twin-card-label">Twin Practice Problem</div>
@@ -3572,6 +4089,7 @@ function toggleBox(id, btn, showLabel, hideLabel) {
 
 function show(d, recordDNA, isDemo = false) {
   lastDiagnosis = d;
+  lastTwin = null;
   isDemoReport = Boolean(isDemo);
   const twinCard = document.getElementById("twinCard");
   twinCard.classList.remove("is-open");
