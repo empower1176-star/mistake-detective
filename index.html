@@ -1461,7 +1461,7 @@
 
   .showcase-track {
     position: relative;
-    height: 300vh;
+    height: 360vh;
     width: 100%;
     border-bottom: 1px solid var(--border);
   }
@@ -1470,23 +1470,65 @@
     position: sticky;
     top: 60px;
     height: calc(100dvh - 60px);
-    min-height: 540px;
+    min-height: 580px;
     width: 100%;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: #f6f5f1;
+    color: var(--ink);
+    transition: color 0.35s ease;
+  }
+
+  /* Smooth 60fps Compositor Background Mood Layers */
+  .sc-bg-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    will-change: opacity;
+  }
+  .sc-bg-paper {
     background:
-      radial-gradient(ellipse 65% 55% at 72% 45%, rgba(6, 182, 212, 0.11), transparent 65%),
-      radial-gradient(ellipse 55% 48% at 24% 72%, rgba(16, 185, 129, 0.09), transparent 62%),
-      radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255, 255, 255, 0.92), transparent 72%);
+      radial-gradient(ellipse 68% 58% at 72% 45%, rgba(254, 243, 199, 0.42), transparent 68%),
+      radial-gradient(ellipse 55% 48% at 18% 76%, rgba(219, 234, 254, 0.48), transparent 64%),
+      radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 255, 255, 0.96), transparent 72%),
+      #f6f5f1;
+    opacity: 1;
+  }
+  .sc-bg-scan {
+    background:
+      radial-gradient(ellipse 62% 55% at 70% 42%, rgba(6, 182, 212, 0.34), transparent 66%),
+      radial-gradient(ellipse 55% 48% at 22% 78%, rgba(16, 185, 129, 0.22), transparent 64%),
+      linear-gradient(155deg, #071320 0%, #0b1c2d 55%, #071a22 100%);
+    opacity: 0;
+  }
+  .sc-bg-error {
+    background:
+      radial-gradient(ellipse 60% 52% at 72% 46%, rgba(244, 63, 94, 0.30), transparent 64%),
+      radial-gradient(ellipse 50% 44% at 24% 24%, rgba(245, 158, 11, 0.16), transparent 60%),
+      linear-gradient(155deg, #160910 0%, #240c16 52%, #180d14 100%);
+    opacity: 0;
+  }
+  .sc-bg-mastery {
+    background:
+      radial-gradient(ellipse 64% 56% at 70% 40%, rgba(16, 185, 129, 0.30), transparent 65%),
+      radial-gradient(ellipse 55% 48% at 20% 80%, rgba(6, 182, 212, 0.24), transparent 64%),
+      linear-gradient(155deg, #061816 0%, #0a2621 52%, #071d22 100%);
+    opacity: 0;
+  }
+
+  /* Soft bottom edge transition hint */
+  .showcase-stage.is-dark {
+    color: #f8fafc;
   }
 
   .sc-skip {
     position: absolute;
-    top: 18px;
+    top: 16px;
     right: 22px;
-    z-index: 10;
+    z-index: 12;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1496,12 +1538,12 @@
     font-weight: 600;
     color: var(--ink-secondary);
     text-decoration: none;
-    background: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(207, 203, 192, 0.85);
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(207, 203, 192, 0.88);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     box-shadow: var(--shadow-sm);
-    transition: color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
+    transition: color 0.25s ease, border-color 0.25s ease, transform 0.16s ease, background-color 0.25s ease;
   }
   .sc-skip:hover {
     color: var(--ink);
@@ -1509,27 +1551,36 @@
     background: rgba(255, 255, 255, 0.96);
     transform: translateY(-1px);
   }
+  .showcase-stage.is-dark .sc-skip {
+    color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.56);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  .showcase-stage.is-dark .sc-skip:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(15, 23, 42, 0.78);
+  }
 
   .sc-inner {
+    position: relative;
+    z-index: 2;
     width: 100%;
-    max-width: 1040px;
-    padding: 24px;
+    max-width: 1060px;
+    padding: 20px 24px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-    gap: 44px;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.12fr);
+    gap: 42px;
     align-items: center;
   }
 
   /* Left Editorial Column */
-  .sc-copy {
-    position: relative;
-    z-index: 2;
-  }
+  .sc-copy { position: relative; z-index: 2; }
   .sc-kicker-row {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   .sc-kicker {
     font-family: 'JetBrains Mono', monospace;
@@ -1538,55 +1589,72 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #0e7490;
+    transition: color 0.3s ease;
   }
+  .showcase-stage.is-dark .sc-kicker { color: #67e8f9; }
+  .showcase-stage[data-phase="2"] .sc-kicker { color: #fda4af; }
+  .showcase-stage[data-phase="3"] .sc-kicker { color: #6ee7b7; }
+
   .sc-step-counter {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.72rem;
     font-weight: 600;
     color: var(--ink-muted);
     font-variant-numeric: tabular-nums;
+    transition: color 0.3s ease;
   }
+  .showcase-stage.is-dark .sc-step-counter { color: rgba(226, 232, 240, 0.72); }
+
   .sc-progress-bars {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 6px;
     max-width: 240px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
   }
   .sc-pbar {
     height: 3px;
     border-radius: 999px;
-    background: rgba(24, 24, 27, 0.11);
+    background: rgba(24, 24, 27, 0.12);
     overflow: hidden;
+    transition: background-color 0.3s ease;
   }
+  .showcase-stage.is-dark .sc-pbar { background: rgba(255, 255, 255, 0.16); }
   .sc-pbar > span {
     display: block;
     height: 100%;
     width: 0%;
     border-radius: 999px;
     background: linear-gradient(90deg, #06b6d4, #10b981);
-    transform-origin: left center;
+  }
+  .showcase-stage[data-phase="2"] .sc-pbar > span {
+    background: linear-gradient(90deg, #f43f5e, #f59e0b);
   }
 
   .sc-headline {
     margin: 0;
-    font-size: clamp(2rem, 4vw, 3.1rem);
+    font-size: clamp(1.95rem, 3.8vw, 3rem);
     font-weight: 700;
-    line-height: 1.06;
+    line-height: 1.07;
     letter-spacing: -0.035em;
     color: var(--ink);
+    transition: color 0.35s ease;
   }
+  .showcase-stage.is-dark .sc-headline { color: #f8fafc; }
+
   .sc-caption {
-    margin: 14px 0 0;
-    font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+    margin: 13px 0 0;
+    font-size: clamp(0.94rem, 1.35vw, 1.06rem);
     line-height: 1.55;
     color: var(--ink-secondary);
-    max-width: 440px;
+    max-width: 430px;
     min-height: 3.1em;
-    transition: opacity 0.22s ease;
+    transition: color 0.35s ease;
   }
+  .showcase-stage.is-dark .sc-caption { color: rgba(226, 232, 240, 0.82); }
+
   .sc-actions {
-    margin-top: 26px;
+    margin-top: 24px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1597,7 +1665,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: 46px;
+    height: 45px;
     padding: 0 22px;
     border-radius: 999px;
     border: 1px solid var(--ink);
@@ -1607,12 +1675,20 @@
     font-weight: 600;
     text-decoration: none;
     box-shadow: 0 8px 24px rgba(24, 24, 27, 0.16);
-    transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.16s ease;
+    transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
   }
   .sc-primary-cta:hover {
     background: #27272a;
     transform: translateY(-1px);
-    box-shadow: 0 12px 28px rgba(24, 24, 27, 0.22);
+  }
+  .showcase-stage.is-dark .sc-primary-cta {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .showcase-stage.is-dark .sc-primary-cta:hover {
+    background: #f1f5f9;
   }
   .sc-scroll-cue {
     display: inline-flex;
@@ -1621,47 +1697,51 @@
     font-size: 0.8rem;
     font-weight: 500;
     color: var(--ink-muted);
-    transition: opacity 0.25s ease;
+    transition: opacity 0.25s ease, color 0.3s ease;
   }
+  .showcase-stage.is-dark .sc-scroll-cue { color: rgba(226, 232, 240, 0.65); }
 
-  /* Right Glassmorphic Handwritten Math Card */
+  /* Right Visual Stage */
   .sc-visual {
     position: relative;
     perspective: 1200px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 11px;
   }
 
   .sc-card-rig {
     width: 100%;
-    max-width: 470px;
+    max-width: 500px;
     transform-style: preserve-3d;
     will-change: transform;
   }
 
+  /* Glassmorphic Notebook / OCR Card */
   .sc-math-card {
     position: relative;
     border-radius: 22px;
-    padding: 20px 22px 22px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(250, 249, 246, 0.84)),
-      repeating-linear-gradient(
-        180deg,
-        transparent 0px,
-        transparent 31px,
-        rgba(148, 163, 184, 0.11) 31px,
-        rgba(148, 163, 184, 0.11) 32px
-      );
+    padding: 16px 20px 18px;
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(22px) saturate(1.3);
     -webkit-backdrop-filter: blur(22px) saturate(1.3);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.96);
     box-shadow:
-      0 26px 65px rgba(24, 24, 27, 0.11),
-      0 4px 16px rgba(6, 182, 212, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      0 26px 65px rgba(24, 24, 27, 0.14),
+      0 4px 18px rgba(6, 182, 212, 0.10),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
     overflow: hidden;
+    transition: box-shadow 0.35s ease, border-color 0.35s ease;
+  }
+  .showcase-stage[data-phase="1"] .sc-math-card {
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(6, 182, 212, 0.35);
+  }
+  .showcase-stage[data-phase="2"] .sc-math-card {
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(244, 63, 94, 0.38);
+  }
+  .showcase-stage[data-phase="3"] .sc-math-card {
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(16, 185, 129, 0.38);
   }
 
   .sc-card-bar {
@@ -1669,18 +1749,18 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding-bottom: 12px;
-    margin-bottom: 16px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
     border-bottom: 1px solid rgba(228, 225, 217, 0.85);
     position: relative;
-    z-index: 3;
+    z-index: 6;
   }
   .sc-card-file {
     display: inline-flex;
     align-items: center;
     gap: 7px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 500;
     color: var(--ink-muted);
   }
@@ -1693,7 +1773,7 @@
   }
   .sc-card-status {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 600;
     padding: 3px 9px;
     border-radius: 999px;
@@ -1705,49 +1785,123 @@
   .sc-card-status.is-scan {
     color: #0e7490;
     border-color: rgba(6, 182, 212, 0.45);
-    background: rgba(236, 254, 255, 0.95);
+    background: rgba(236, 254, 255, 0.96);
   }
   .sc-card-status.is-err {
     color: #be123c;
     border-color: rgba(244, 63, 94, 0.45);
-    background: rgba(255, 241, 242, 0.95);
+    background: rgba(255, 241, 242, 0.96);
   }
   .sc-card-status.is-ok {
     color: #047857;
     border-color: rgba(16, 185, 129, 0.45);
-    background: rgba(236, 253, 245, 0.95);
+    background: rgba(236, 253, 245, 0.96);
   }
 
+  /* Overlapping Stage Inside Card: Raw Handwritten Photo <-> Structured OCR Steps */
+  .sc-card-body {
+    position: relative;
+  }
+
+  /* Real-Looking Handwritten Lined Notebook Photo Layer (Phase 1 -> swept away in Phase 2) */
+  .sc-photo-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: 14px;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg, transparent 36px, rgba(244, 63, 94, 0.28) 36px, rgba(244, 63, 94, 0.28) 37.5px, transparent 37.5px),
+      repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 29px,
+        rgba(96, 165, 250, 0.26) 29px,
+        rgba(96, 165, 250, 0.26) 30.5px
+      ),
+      linear-gradient(150deg, #fffef9 0%, #f5f2e6 100%);
+    border: 1px solid #dfd8c6;
+    box-shadow: inset 0 2px 10px rgba(120, 113, 108, 0.12);
+    will-change: clip-path, opacity;
+  }
+  /* Subtle phone-camera viewfinder corners */
+  .sc-cam-frame {
+    position: absolute;
+    inset: 8px;
+    pointer-events: none;
+  }
+  .sc-cam-frame i {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgba(24, 24, 27, 0.42);
+    border-style: solid;
+    border-width: 0;
+  }
+  .sc-cam-frame .tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
+  .sc-cam-frame .tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 4px; }
+  .sc-cam-frame .bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 4px; }
+  .sc-cam-frame .br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
+
+  .sc-photo-tag {
+    position: absolute;
+    bottom: 9px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    font-weight: 600;
+    background: rgba(24, 24, 27, 0.72);
+    color: #ffffff;
+    letter-spacing: 0.03em;
+  }
+  .sc-ink-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    padding: 8px 14px 18px 42px;
+  }
+  .sc-ink-svg text {
+    font-family: 'Caveat', 'Segoe Print', cursive;
+    fill: #1d4ed8;
+    font-weight: 700;
+  }
+
+  /* Structured Digital OCR Layer */
   .sc-lines {
     position: relative;
     z-index: 2;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 9px;
   }
 
   .sc-line {
     position: relative;
-    border-radius: 12px;
-    padding: 12px 15px;
-    border: 1px solid transparent;
+    border-radius: 11px;
+    padding: 9px 13px;
+    border: 1px solid rgba(228, 225, 217, 0.55);
+    background: rgba(250, 249, 246, 0.6);
     transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
   .sc-hand {
-    font-family: 'Caveat', 'Segoe Print', cursive;
-    font-size: clamp(1.5rem, 2.7vw, 1.95rem);
-    font-weight: 700;
-    line-height: 1.15;
-    color: #1f2937;
-    letter-spacing: 0.01em;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(1.02rem, 1.8vw, 1.24rem);
+    font-weight: 600;
+    line-height: 1.25;
+    color: #18181b;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
   }
   .sc-line-num {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65rem;
+    font-size: 0.6rem;
     font-weight: 600;
     color: var(--ink-muted);
     letter-spacing: 0.05em;
@@ -1760,21 +1914,22 @@
   .sc-ocr {
     position: absolute;
     inset: -2px;
-    border-radius: 13px;
-    border: 1.5px dashed rgba(6, 182, 212, 0.68);
-    background: rgba(6, 182, 212, 0.04);
+    z-index: 5;
+    border-radius: 12px;
+    border: 1.5px dashed rgba(6, 182, 212, 0.78);
+    background: rgba(6, 182, 212, 0.05);
     opacity: 0;
     pointer-events: none;
     will-change: opacity;
   }
   .sc-ocr-coord {
     position: absolute;
-    top: -9px;
-    right: 10px;
+    top: -8px;
+    right: 8px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.58rem;
+    font-size: 0.54rem;
     font-weight: 600;
-    padding: 1px 6px;
+    padding: 1px 5px;
     border-radius: 4px;
     background: #0891b2;
     color: #ffffff;
@@ -1786,7 +1941,7 @@
   .sc-flip-wrap {
     position: relative;
     perspective: 900px;
-    min-height: 76px;
+    min-height: 62px;
   }
   .sc-flip-inner {
     position: relative;
@@ -1795,65 +1950,58 @@
     will-change: transform;
   }
   .sc-face {
-    border-radius: 12px;
-    padding: 12px 15px;
+    border-radius: 11px;
+    padding: 9px 13px;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
   .sc-face-front {
     position: relative;
-    border: 1px solid transparent;
-    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(228, 225, 217, 0.55);
+    background: rgba(250, 249, 246, 0.6);
     transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .sc-face-front.is-error {
-    background: linear-gradient(135deg, rgba(255, 241, 242, 0.96), rgba(255, 251, 235, 0.94));
-    border-color: rgba(244, 63, 94, 0.55);
-    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.12), 0 8px 22px rgba(244, 63, 94, 0.16);
+    background: linear-gradient(135deg, rgba(255, 241, 242, 0.98), rgba(255, 251, 235, 0.96));
+    border-color: rgba(244, 63, 94, 0.62);
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.14), 0 8px 22px rgba(244, 63, 94, 0.22);
   }
-  .sc-face-front.is-error .sc-hand {
-    color: #9f1239;
-  }
+  .sc-face-front.is-error .sc-hand { color: #9f1239; }
   .sc-face-back {
     position: absolute;
     inset: 0;
     transform: rotateX(180deg);
-    border: 1px solid rgba(16, 185, 129, 0.5);
-    background: linear-gradient(135deg, rgba(236, 253, 245, 0.98), rgba(240, 253, 250, 0.96));
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12), 0 8px 22px rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.55);
+    background: linear-gradient(135deg, rgba(236, 253, 245, 0.98), rgba(240, 253, 250, 0.97));
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14), 0 8px 22px rgba(16, 185, 129, 0.18);
   }
-  .sc-face-back .sc-hand {
-    color: #065f46;
-  }
+  .sc-face-back .sc-hand { color: #065f46; }
   .sc-err-badge {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    font-size: 0.68rem;
+    font-size: 0.64rem;
     font-weight: 700;
-    padding: 4px 9px;
+    padding: 3px 8px;
     border-radius: 999px;
     background: #e11d48;
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
+    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
     white-space: nowrap;
     opacity: 0;
     transform: scale(0.92);
     transition: opacity 0.2s ease, transform 0.2s ease;
   }
-  .sc-err-badge.is-show {
-    opacity: 1;
-    transform: scale(1);
-  }
+  .sc-err-badge.is-show { opacity: 1; transform: scale(1); }
   .sc-ok-tag {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    font-size: 0.68rem;
+    font-size: 0.64rem;
     font-weight: 700;
-    padding: 4px 9px;
+    padding: 3px 8px;
     border-radius: 999px;
     background: #059669;
     color: #ffffff;
@@ -1863,7 +2011,7 @@
   /* Line 3: Final Answer Morph */
   .sc-ans-stack {
     position: relative;
-    height: 1.9em;
+    height: 1.5em;
     display: flex;
     align-items: center;
   }
@@ -1878,20 +2026,17 @@
   .sc-ans-bad.is-error {
     color: #9f1239;
     text-decoration: line-through;
-    text-decoration-color: rgba(225, 29, 72, 0.7);
-    text-decoration-thickness: 2.5px;
+    text-decoration-color: rgba(225, 29, 72, 0.72);
+    text-decoration-thickness: 2.2px;
   }
-  .sc-ans-good {
-    color: #065f46;
-    opacity: 0;
-  }
+  .sc-ans-good { color: #065f46; opacity: 0; }
   .sc-line-ans.is-ok {
-    background: rgba(236, 253, 245, 0.88);
-    border-color: rgba(16, 185, 129, 0.42);
+    background: rgba(236, 253, 245, 0.94);
+    border-color: rgba(16, 185, 129, 0.45);
   }
   .sc-line-ans.is-err {
-    background: rgba(255, 241, 242, 0.55);
-    border-color: rgba(244, 63, 94, 0.25);
+    background: rgba(255, 241, 242, 0.68);
+    border-color: rgba(244, 63, 94, 0.3);
   }
 
   /* Cyan / Emerald Glowing Laser Sweep */
@@ -1901,13 +2046,13 @@
     right: 0;
     top: 0;
     height: 4px;
-    z-index: 6;
+    z-index: 8;
     opacity: 0;
     pointer-events: none;
-    background: linear-gradient(90deg, transparent 0%, #06b6d4 22%, #a7f3d0 50%, #10b981 78%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, #22d3ee 20%, #ecfeff 50%, #34d399 80%, transparent 100%);
     box-shadow:
-      0 0 18px 4px rgba(6, 182, 212, 0.55),
-      0 0 34px 8px rgba(16, 185, 129, 0.35);
+      0 0 18px 5px rgba(34, 211, 238, 0.75),
+      0 0 36px 10px rgba(16, 185, 129, 0.45);
     will-change: transform, opacity;
   }
   .sc-laser::after {
@@ -1916,14 +2061,89 @@
     left: 0;
     right: 0;
     bottom: 2px;
-    height: 46px;
-    background: linear-gradient(180deg, transparent 0%, rgba(6, 182, 212, 0.14) 75%, rgba(16, 185, 129, 0.22) 100%);
+    height: 52px;
+    background: linear-gradient(180deg, transparent 0%, rgba(6, 182, 212, 0.16) 70%, rgba(16, 185, 129, 0.28) 100%);
   }
 
-  /* Phase 4 Reward Row below the math card */
+  /* Phase 4 Coaching Preview Stack: Twin Question + Video Tutorial */
+  .sc-coaching-grid {
+    width: 100%;
+    max-width: 500px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sc-coaching-grid.is-show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .sc-mini-card {
+    border-radius: 14px;
+    padding: 11px 13px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #f8fafc;
+    text-align: left;
+  }
+  .sc-mini-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .sc-mini-kicker.is-twin { color: #fde68a; }
+  .sc-mini-kicker.is-vid { color: #fda4af; }
+  .sc-mini-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #ffffff;
+  }
+  .sc-mini-title.is-mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.84rem;
+    color: #ecfdf5;
+  }
+  .sc-mini-desc {
+    margin-top: 4px;
+    font-size: 0.69rem;
+    line-height: 1.35;
+    color: rgba(226, 232, 240, 0.8);
+  }
+  .sc-mini-vid-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .sc-mini-play {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    background: rgba(244, 63, 94, 0.28);
+    border: 1px solid rgba(251, 113, 133, 0.55);
+    color: #fecdd3;
+    display: grid;
+    place-items: center;
+    margin-top: 1px;
+  }
+
+  /* Phase 4 Reward Row below the coaching cards */
   .sc-reward-row {
     width: 100%;
-    max-width: 470px;
+    max-width: 500px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1943,14 +2163,14 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 8px 13px;
+    padding: 7px 12px;
     border-radius: 999px;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
-    color: #065f46;
-    background: rgba(236, 253, 245, 0.96);
-    border: 1px solid rgba(16, 185, 129, 0.42);
-    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.14);
+    color: #d1fae5;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    backdrop-filter: blur(12px);
   }
   .sc-launch-btn {
     display: inline-flex;
@@ -1965,42 +2185,50 @@
     font-size: 0.82rem;
     font-weight: 700;
     color: #ffffff;
-    background: linear-gradient(135deg, #0891b2, #059669);
-    box-shadow: 0 8px 24px rgba(6, 182, 212, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
+    background: linear-gradient(135deg, #06b6d4, #10b981);
+    box-shadow: 0 8px 26px rgba(6, 182, 212, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.28) inset;
     transition: transform 0.16s ease, box-shadow 0.2s ease;
   }
   .sc-launch-btn:hover {
     transform: translateY(-1px);
-    box-shadow: 0 12px 28px rgba(16, 185, 129, 0.4);
+    box-shadow: 0 12px 30px rgba(16, 185, 129, 0.5);
   }
 
   /* Responsive Showcase */
   @media (max-width: 860px) {
-    .showcase-track { height: 280vh; }
+    .showcase-track { height: 320vh; }
     .showcase-stage { min-height: 0; align-items: center; }
     .sc-inner {
       grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
-      padding: 46px 16px 18px;
+      gap: 14px;
+      padding: 44px 14px 14px;
       text-align: center;
     }
     .sc-kicker-row, .sc-actions { justify-content: center; }
-    .sc-progress-bars { margin: 0 auto 14px; max-width: 200px; }
-    .sc-headline { font-size: clamp(1.55rem, 6.8vw, 2.2rem); }
-    .sc-caption { margin: 8px auto 0; font-size: 0.88rem; min-height: 2.8em; }
-    .sc-actions { margin-top: 14px; }
-    .sc-primary-cta { height: 42px; padding: 0 18px; font-size: 0.85rem; }
-    .sc-math-card { padding: 14px 14px 16px; border-radius: 18px; }
-    .sc-card-bar { margin-bottom: 10px; padding-bottom: 9px; }
-    .sc-lines { gap: 8px; }
-    .sc-line, .sc-face { padding: 9px 11px; }
-    .sc-flip-wrap { min-height: 62px; }
-    .sc-hand { font-size: 1.28rem; flex-wrap: wrap; }
-    .sc-err-badge, .sc-ok-tag { font-size: 0.62rem; padding: 3px 7px; }
-    .sc-skip { top: 12px; right: 12px; padding: 5px 11px; font-size: 0.72rem; }
-    .sc-reward-row { justify-content: center; gap: 8px; }
-    .sc-dna-pill { font-size: 0.7rem; padding: 6px 11px; }
-    .sc-launch-btn { height: 36px; padding: 0 15px; font-size: 0.78rem; }
+    .sc-kicker-row { margin-bottom: 8px; }
+    .sc-progress-bars { margin: 0 auto 10px; max-width: 190px; }
+    .sc-headline { font-size: clamp(1.45rem, 6.2vw, 2.05rem); }
+    .sc-caption { margin: 6px auto 0; font-size: 0.82rem; min-height: 2.5em; line-height: 1.42; }
+    .sc-actions { margin-top: 10px; gap: 10px; }
+    .sc-primary-cta { height: 38px; padding: 0 16px; font-size: 0.82rem; }
+    .sc-scroll-cue { display: none; }
+    .sc-math-card { padding: 12px 12px 13px; border-radius: 17px; }
+    .sc-card-bar { margin-bottom: 8px; padding-bottom: 7px; }
+    .sc-lines { gap: 6px; }
+    .sc-line, .sc-face { padding: 7px 10px; }
+    .sc-flip-wrap { min-height: 52px; }
+    .sc-hand { font-size: 0.92rem; flex-wrap: wrap; }
+    .sc-err-badge, .sc-ok-tag { font-size: 0.58rem; padding: 2px 6px; }
+    .sc-skip { top: 10px; right: 10px; padding: 5px 10px; font-size: 0.7rem; }
+    .sc-coaching-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+    .sc-mini-card { padding: 8px 9px; border-radius: 12px; }
+    .sc-mini-title { font-size: 0.7rem; }
+    .sc-mini-title.is-mono { font-size: 0.72rem; }
+    .sc-mini-desc { font-size: 0.6rem; }
+    .sc-mini-play { width: 22px; height: 22px; border-radius: 6px; }
+    .sc-reward-row { justify-content: center; gap: 7px; }
+    .sc-dna-pill { font-size: 0.66rem; padding: 5px 10px; }
+    .sc-launch-btn { height: 34px; padding: 0 14px; font-size: 0.76rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -2009,14 +2237,15 @@
     .scanner { animation: none; }
     .meter-fill { transition: none; }
     .showcase-track { height: auto; }
-    .showcase-stage { position: relative; top: 0; height: auto; min-height: 0; padding: 48px 0 36px; }
-    .sc-scroll-cue, .sc-laser, .sc-ocr { display: none !important; }
+    .showcase-stage { position: relative; top: 0; height: auto; min-height: 0; padding: 48px 0 36px; color: #f8fafc; }
+    .sc-bg-mastery { opacity: 1 !important; }
+    .sc-scroll-cue, .sc-laser, .sc-ocr, .sc-photo-layer { display: none !important; }
     .sc-card-rig { transform: none !important; }
     .sc-flip-inner { transform: rotateX(180deg) !important; }
     .sc-ans-bad { opacity: 0 !important; }
     .sc-ans-good { opacity: 1 !important; }
-    .sc-line-ans { background: rgba(236, 253, 245, 0.88); border-color: rgba(16, 185, 129, 0.42); }
-    .sc-reward-row { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+    .sc-line-ans { background: rgba(236, 253, 245, 0.94); border-color: rgba(16, 185, 129, 0.45); }
+    .sc-coaching-grid, .sc-reward-row { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
   }
 </style>
 </head>
@@ -2042,7 +2271,13 @@
 
   <!-- Apple-Style Scroll-Driven "How Mistake Detective Works" Showcase -->
   <section id="showcaseTrack" class="showcase-track" aria-label="How Mistake Detective Works">
-    <div id="showcaseStage" class="showcase-stage">
+    <div id="showcaseStage" class="showcase-stage" data-phase="0">
+      <!-- Layered compositor backgrounds for silky 60fps mood shifts -->
+      <div id="scBgPaper" class="sc-bg-layer sc-bg-paper" aria-hidden="true"></div>
+      <div id="scBgScan" class="sc-bg-layer sc-bg-scan" aria-hidden="true"></div>
+      <div id="scBgError" class="sc-bg-layer sc-bg-error" aria-hidden="true"></div>
+      <div id="scBgMastery" class="sc-bg-layer sc-bg-mastery" aria-hidden="true"></div>
+
       <a href="#scannerApp" class="sc-skip" onclick="scrollToScanner(event)">Skip to Scanner &darr;</a>
 
       <div class="sc-inner">
@@ -2059,8 +2294,8 @@
             <div class="sc-pbar"><span id="scBar3"></span></div>
           </div>
 
-          <h1 id="scHeadline" class="sc-headline">Snap your work.<br />Keep your momentum.</h1>
-          <p id="scCaption" class="sc-caption">Start with any handwritten equation—straight from your notebook or tablet.</p>
+          <h1 id="scHeadline" class="sc-headline">Snap your handwritten<br />notebook work.</h1>
+          <p id="scCaption" class="sc-caption">Real blue-ink handwriting, messy margins, crooked photos—AI reads every step cleanly.</p>
 
           <div class="sc-actions">
             <a href="#scannerApp" class="sc-primary-cta" onclick="scrollToScanner(event)">
@@ -2081,48 +2316,98 @@
                   <span class="sc-card-dot" aria-hidden="true"></span>
                   algebra_hw.jpg
                 </span>
-                <span id="scCardStatus" class="sc-card-status">Handwritten input</span>
+                <span id="scCardStatus" class="sc-card-status">Handwritten photo</span>
               </div>
 
-              <div class="sc-lines">
-                <!-- Line 1: Problem Statement -->
-                <div class="sc-line">
-                  <div class="sc-ocr" id="scOcr0" aria-hidden="true"><span class="sc-ocr-coord">OCR [24,18] 98.4%</span></div>
-                  <span class="sc-line-num">Step 1 &middot; Problem</span>
-                  <div class="sc-hand">
-                    <span>Solve: 2(x + 3) = 14</span>
+              <div class="sc-card-body">
+                <!-- Handwritten Lined-Notebook Photo Layer (clipped away as laser scans down) -->
+                <div id="scPhotoLayer" class="sc-photo-layer" aria-hidden="true">
+                  <div class="sc-cam-frame">
+                    <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
                   </div>
+                  <svg class="sc-ink-svg" viewBox="0 0 380 205" preserveAspectRatio="xMinYMid meet">
+                    <!-- Slight human slant blue ballpoint handwriting strokes -->
+                    <text x="8" y="42" font-size="31" transform="rotate(-1.8 12 42)">2(x + 3) = 14</text>
+                    <path d="M 10 50 Q 95 45 182 47" stroke="rgba(29,78,216,0.22)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+                    <text x="14" y="106" font-size="32" transform="rotate(1.1 14 106)">2x + 3 = 14</text>
+                    <!-- Small hand-drawn arrow -->
+                    <path d="M 192 96 Q 214 82 228 96" stroke="#1d4ed8" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.55"/>
+                    <path d="M 222 92 L 229 97 L 221 101" stroke="#1d4ed8" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.55"/>
+                    <text x="235" y="102" font-size="18" opacity="0.6" transform="rotate(-2 235 102)">minus 3?</text>
+
+                    <text x="22" y="168" font-size="33" transform="rotate(-1.2 22 168)">x = 5.5</text>
+                    <!-- Hand-drawn oval around final answer -->
+                    <ellipse cx="76" cy="158" rx="64" ry="22" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="180 6" opacity="0.7" transform="rotate(-2.2 76 158)"/>
+                  </svg>
+                  <span class="sc-photo-tag">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    HANDWRITING
+                  </span>
                 </div>
 
-                <!-- Line 2: Mistake flips smoothly into corrected step -->
-                <div class="sc-flip-wrap">
-                  <div class="sc-ocr" id="scOcr1" aria-hidden="true"><span class="sc-ocr-coord">OCR [24,96] 97.1%</span></div>
-                  <div id="scFlipInner" class="sc-flip-inner">
-                    <div id="scFaceFront" class="sc-face sc-face-front">
-                      <span class="sc-line-num">Step 2 &middot; Student Work</span>
-                      <div class="sc-hand">
-                        <span>2x + 3 = 14</span>
-                        <span id="scErrBadge" class="sc-err-badge">Distributive Error Detected</span>
+                <!-- Structured Digital OCR Layer Revealed by Laser Sweep -->
+                <div class="sc-lines">
+                  <!-- Line 1: Problem Statement -->
+                  <div class="sc-line">
+                    <div class="sc-ocr" id="scOcr0" aria-hidden="true"><span class="sc-ocr-coord">OCR [24,18] 98.4%</span></div>
+                    <span class="sc-line-num">Step 1 &middot; Problem</span>
+                    <div class="sc-hand">
+                      <span>2(x + 3) = 14</span>
+                    </div>
+                  </div>
+
+                  <!-- Line 2: Mistake flips smoothly into corrected step -->
+                  <div class="sc-flip-wrap">
+                    <div class="sc-ocr" id="scOcr1" aria-hidden="true"><span class="sc-ocr-coord">OCR [24,96] 97.1%</span></div>
+                    <div id="scFlipInner" class="sc-flip-inner">
+                      <div id="scFaceFront" class="sc-face sc-face-front">
+                        <span class="sc-line-num">Step 2 &middot; Student Work</span>
+                        <div class="sc-hand">
+                          <span>2x + 3 = 14</span>
+                          <span id="scErrBadge" class="sc-err-badge">Distributive Error Detected</span>
+                        </div>
+                      </div>
+                      <div class="sc-face sc-face-back">
+                        <span class="sc-line-num">Step 2 &middot; Corrected</span>
+                        <div class="sc-hand">
+                          <span>2x + 6 = 14</span>
+                          <span class="sc-ok-tag">&#10003; Fixed</span>
+                        </div>
                       </div>
                     </div>
-                    <div class="sc-face sc-face-back">
-                      <span class="sc-line-num">Step 2 &middot; Corrected</span>
-                      <div class="sc-hand">
-                        <span>2x + 6 = 14</span>
-                        <span class="sc-ok-tag">&#10003; Fixed</span>
-                      </div>
+                  </div>
+
+                  <!-- Line 3: Answer morphs from 5.5 -> 4 -->
+                  <div id="scLineAns" class="sc-line sc-line-ans">
+                    <div class="sc-ocr" id="scOcr2" aria-hidden="true"><span class="sc-ocr-coord">OCR [24,174] 99.0%</span></div>
+                    <span class="sc-line-num">Step 3 &middot; Final Answer</span>
+                    <div class="sc-hand sc-ans-stack">
+                      <span id="scAnsBad" class="sc-ans-bad">x = 5.5</span>
+                      <span id="scAnsGood" class="sc-ans-good">x = 4 &nbsp;&#10003;</span>
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
 
-                <!-- Line 3: Answer morphs from 5.5 -> 4 -->
-                <div id="scLineAns" class="sc-line sc-line-ans">
-                  <div class="sc-ocr" id="scOcr2" aria-hidden="true"><span class="sc-ocr-coord">OCR [24,174] 99.0%</span></div>
-                  <span class="sc-line-num">Step 3 &middot; Final Answer</span>
-                  <div class="sc-hand sc-ans-stack">
-                    <span id="scAnsBad" class="sc-ans-bad">x = 5.5</span>
-                    <span id="scAnsGood" class="sc-ans-good">x = 4 &nbsp;&#10003;</span>
-                  </div>
+          <!-- Actual Twin Question & Video Tutorial Preview Cards (Phase 4) -->
+          <div id="scCoachingGrid" class="sc-coaching-grid">
+            <div class="sc-mini-card">
+              <div class="sc-mini-kicker is-twin">&#9889; Twin Question</div>
+              <div class="sc-mini-title is-mono">3(y &minus; 2) = 15</div>
+              <div class="sc-mini-desc">Same distributive trap, fresh problem + hint-first check.</div>
+            </div>
+            <div class="sc-mini-card">
+              <div class="sc-mini-kicker is-vid">&#9654; Video Tutorial</div>
+              <div class="sc-mini-vid-row">
+                <span class="sc-mini-play" aria-hidden="true">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+                <div>
+                  <div class="sc-mini-title">Distributive Property</div>
+                  <div class="sc-mini-desc">2-min YouTube refresher matched to your exact mistake.</div>
                 </div>
               </div>
             </div>
@@ -3290,6 +3575,7 @@ function scrollToScanner(event) {
   const scrollCue = document.getElementById("scScrollCue");
   const cardRig = document.getElementById("scCardRig");
   const mathCard = document.getElementById("scMathCard");
+  const photoLayer = document.getElementById("scPhotoLayer");
   const laser = document.getElementById("scLaser");
   const cardStatus = document.getElementById("scCardStatus");
   const faceFront = document.getElementById("scFaceFront");
@@ -3298,7 +3584,14 @@ function scrollToScanner(event) {
   const lineAns = document.getElementById("scLineAns");
   const ansBad = document.getElementById("scAnsBad");
   const ansGood = document.getElementById("scAnsGood");
+  const coachingGrid = document.getElementById("scCoachingGrid");
   const rewardRow = document.getElementById("scRewardRow");
+
+  const bgPaper = document.getElementById("scBgPaper");
+  const bgScan = document.getElementById("scBgScan");
+  const bgError = document.getElementById("scBgError");
+  const bgMastery = document.getElementById("scBgMastery");
+
   const ocrBoxes = [
     document.getElementById("scOcr0"),
     document.getElementById("scOcr1"),
@@ -3314,16 +3607,16 @@ function scrollToScanner(event) {
   const PHASES = [
     {
       label: "01 / 04",
-      title: "Snap your work.<br />Keep your momentum.",
-      caption: "Start with any handwritten equation—straight from your notebook or tablet.",
-      status: "Handwritten input",
+      title: "Snap your handwritten<br />notebook work.",
+      caption: "Real blue-ink handwriting, messy margins, crooked photos—AI reads every step cleanly.",
+      status: "Handwritten photo",
       statusClass: "sc-card-status"
     },
     {
       label: "02 / 04",
-      title: "Every step,<br />optically mapped.",
-      caption: "A precision scanner reads each line in order with bounding boxes and OCR confidence.",
-      status: "Scanning steps...",
+      title: "Laser OCR turns ink<br />into structured steps.",
+      caption: "Watch the scanner sweep across your handwriting and map each line with bounding boxes.",
+      status: "Scanning ink...",
       statusClass: "sc-card-status is-scan"
     },
     {
@@ -3335,9 +3628,9 @@ function scrollToScanner(event) {
     },
     {
       label: "04 / 04",
-      title: "Fix it once.<br />Master it for good.",
-      caption: "See the corrected path, practice a Twin Question, and log patterns in Mistake DNA.",
-      status: "Corrected · Ready",
+      title: "Fix it, practice a twin,<br />watch a 2-min refresher.",
+      caption: "Unlock the corrected step, a fresh Twin Question, and a targeted YouTube video guide.",
+      status: "Corrected · Coached",
       statusClass: "sc-card-status is-ok"
     }
   ];
@@ -3358,6 +3651,7 @@ function scrollToScanner(event) {
     cardStatus.textContent = data.status;
     cardStatus.className = data.statusClass;
     track.setAttribute("data-phase", String(phaseIdx));
+    stage.setAttribute("data-phase", String(phaseIdx));
   }
 
   function applyProgress(p) {
@@ -3367,62 +3661,80 @@ function scrollToScanner(event) {
       bar.style.width = `${(seg * 100).toFixed(1)}%`;
     });
 
-    // 2. Determine active narrative phase
+    // 2. Active phase copy
     const phaseIdx = p < 0.25 ? 0 : p < 0.5 ? 1 : p < 0.75 ? 2 : 3;
     setPhaseCopy(phaseIdx);
 
-    // 3. Scroll cue fades once user starts scrolling
-    scrollCue.style.opacity = String(clamp01(1 - p / 0.14));
+    // 3. Dramatic smooth scroll-driven background mood crossfade
+    const scanBgOp = easeInOut(clamp01((p - 0.16) / 0.14));
+    const errBgOp = easeInOut(clamp01((p - 0.46) / 0.12));
+    const masteryBgOp = easeInOut(clamp01((p - 0.70) / 0.14));
+    bgPaper.style.opacity = "1";
+    bgScan.style.opacity = (scanBgOp * (1 - errBgOp)).toFixed(3);
+    bgError.style.opacity = (errBgOp * (1 - masteryBgOp)).toFixed(3);
+    bgMastery.style.opacity = masteryBgOp.toFixed(3);
+    stage.classList.toggle("is-dark", p >= 0.21);
 
-    // 4. Subtle 3D parallax depth on the glassmorphic math card
-    const entry = easeOut(clamp01(p / 0.28));
-    const rx = (5.5 * (1 - entry) + Math.sin(p * Math.PI) * -1.4).toFixed(2);
-    const ry = (-5.5 * (1 - entry) + (p - 0.5) * 2.2).toFixed(2);
-    const ty = ((1 - entry) * 18 - (p > 0.75 ? ((p - 0.75) / 0.25) * 6 : 0)).toFixed(2);
+    // 4. Fade scroll cue after initial movement
+    scrollCue.style.opacity = String(clamp01(1 - p / 0.12));
+
+    // 5. Subtle 3D parallax depth on the card
+    const entry = easeOut(clamp01(p / 0.26));
+    const rx = (5.0 * (1 - entry) + Math.sin(p * Math.PI) * -1.2).toFixed(2);
+    const ry = (-5.0 * (1 - entry) + (p - 0.5) * 2.0).toFixed(2);
+    const ty = ((1 - entry) * 14).toFixed(2);
     const sc = (0.965 + entry * 0.035).toFixed(3);
     cardRig.style.transform = `translate3d(0, ${ty}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
 
-    // 5. Phase 2 (0.25 - 0.50): Cyan/emerald laser sweep + OCR bounding boxes
-    const scanT = clamp01((p - 0.22) / 0.30);
-    const cardH = Math.max(220, mathCard.offsetHeight);
-    const laserActive = p >= 0.22 && p <= 0.54;
+    // 6. Phase 2 (0.22 - 0.50): Laser wipes handwritten photo layer away into digital OCR!
+    const scanT = clamp01((p - 0.22) / 0.28);
+    const bodyEl = mathCard.querySelector(".sc-card-body");
+    const bodyTop = bodyEl ? bodyEl.offsetTop : 46;
+    const bodyH = bodyEl ? Math.max(170, bodyEl.offsetHeight) : 200;
+
+    // Clip top of raw handwritten photo downward in exact sync with laser beam
+    photoLayer.style.clipPath = `inset(${(scanT * 100).toFixed(2)}% 0 0 0)`;
+    photoLayer.style.opacity = scanT >= 0.995 ? "0" : "1";
+
+    const laserActive = p >= 0.21 && p <= 0.52;
     if (laserActive) {
-      const fadeIn = clamp01((p - 0.22) / 0.05);
-      const fadeOut = clamp01((0.54 - p) / 0.06);
+      const fadeIn = clamp01((p - 0.21) / 0.04);
+      const fadeOut = clamp01((0.52 - p) / 0.05);
       laser.style.opacity = String(Math.min(fadeIn, fadeOut));
-      laser.style.transform = `translate3d(0, ${(scanT * (cardH - 4)).toFixed(1)}px, 0)`;
+      laser.style.transform = `translate3d(0, ${(bodyTop + scanT * bodyH).toFixed(1)}px, 0)`;
     } else {
       laser.style.opacity = "0";
     }
 
-    const ocrThresholds = [0.27, 0.35, 0.43];
-    const ocrFadeOut = p > 0.52 ? clamp01(1 - (p - 0.52) / 0.14) : 1;
+    const ocrThresholds = [0.26, 0.34, 0.42];
+    const ocrFadeOut = p > 0.53 ? clamp01(1 - (p - 0.53) / 0.14) : 1;
     ocrBoxes.forEach((box, idx) => {
-      const show = clamp01((p - ocrThresholds[idx]) / 0.06);
+      const show = clamp01((p - ocrThresholds[idx]) / 0.05);
       box.style.opacity = (show * ocrFadeOut).toFixed(3);
     });
 
-    // 6. Phase 3 (0.50 - 0.75): Highlight exact mistake step in red/amber + callout badge
-    const isErrOn = p >= 0.50 && p < 0.78;
-    faceFront.classList.toggle("is-error", isErrOn || p >= 0.78);
+    // 7. Phase 3 (0.50 - 0.75): Highlight exact mistake step in red/amber + badge
+    const isErrOn = p >= 0.50 && p < 0.76;
+    faceFront.classList.toggle("is-error", isErrOn || p >= 0.76);
     errBadge.classList.toggle("is-show", isErrOn);
 
-    // 7. Phase 4 (0.75 - 1.00): 3D flip mistake step -> corrected green step
-    const flipT = easeInOut(clamp01((p - 0.72) / 0.16));
+    // 8. Phase 4 (0.74 - 1.00): 3D flip mistake step -> corrected green step
+    const flipT = easeInOut(clamp01((p - 0.72) / 0.14));
     flipInner.style.transform = `rotateX(${(flipT * 180).toFixed(2)}deg)`;
 
-    // 8. Final Answer morphs cleanly from x = 5.5 -> x = 4
-    const fixT = easeInOut(clamp01((p - 0.76) / 0.14));
-    ansBad.classList.toggle("is-error", p >= 0.52);
+    // 9. Final answer morphs from x = 5.5 -> x = 4 ✓
+    const fixT = easeInOut(clamp01((p - 0.75) / 0.13));
+    ansBad.classList.toggle("is-error", p >= 0.51);
     ansBad.style.opacity = (1 - fixT).toFixed(3);
     ansBad.style.transform = `translate3d(0, calc(-50% - ${(fixT * 10).toFixed(1)}px), 0)`;
     ansGood.style.opacity = fixT.toFixed(3);
     ansGood.style.transform = `translate3d(0, calc(-50% + ${((1 - fixT) * 10).toFixed(1)}px), 0)`;
-    lineAns.classList.toggle("is-err", p >= 0.52 && p < 0.78);
-    lineAns.classList.toggle("is-ok", p >= 0.78);
+    lineAns.classList.toggle("is-err", p >= 0.51 && p < 0.76);
+    lineAns.classList.toggle("is-ok", p >= 0.76);
 
-    // 9. Reward pill + Launch Scanner CTA reveal
-    rewardRow.classList.toggle("is-show", p >= 0.76);
+    // 10. Reveal Twin Question + Video Tutorial preview cards + Reward CTA row
+    coachingGrid.classList.toggle("is-show", p >= 0.76);
+    rewardRow.classList.toggle("is-show", p >= 0.80);
   }
 
   function updateFromScroll() {
