@@ -1524,42 +1524,69 @@
     color: #f8fafc;
   }
 
-  .sc-skip {
+  .sc-top-controls {
     position: absolute;
     top: 16px;
     right: 22px;
     z-index: 12;
     display: inline-flex;
     align-items: center;
+    gap: 8px;
+  }
+
+  .sc-skip,
+  .sc-autoplay-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: 6px;
-    padding: 7px 14px;
+    height: 33px;
+    padding: 0 13px;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-family: inherit;
+    font-size: 0.76rem;
     font-weight: 600;
     color: var(--ink-secondary);
     text-decoration: none;
-    background: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.82);
     border: 1px solid rgba(207, 203, 192, 0.88);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     box-shadow: var(--shadow-sm);
-    transition: color 0.25s ease, border-color 0.25s ease, transform 0.16s ease, background-color 0.25s ease;
+    white-space: nowrap;
+    transition: color 0.22s ease, border-color 0.22s ease, transform 0.16s ease, background-color 0.22s ease, box-shadow 0.22s ease;
   }
-  .sc-skip:hover {
+  .sc-skip:hover,
+  .sc-autoplay-btn:hover {
     color: var(--ink);
     border-color: var(--ink);
     background: rgba(255, 255, 255, 0.96);
     transform: translateY(-1px);
   }
-  .showcase-stage.is-dark .sc-skip {
+  .sc-autoplay-btn.is-playing {
+    color: #0e7490;
+    border-color: rgba(6, 182, 212, 0.65);
+    background: rgba(236, 254, 255, 0.95);
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16);
+  }
+  .showcase-stage.is-dark .sc-skip,
+  .showcase-stage.is-dark .sc-autoplay-btn {
     color: #e2e8f0;
     background: rgba(15, 23, 42, 0.56);
-    border-color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.22);
   }
-  .showcase-stage.is-dark .sc-skip:hover {
+  .showcase-stage.is-dark .sc-skip:hover,
+  .showcase-stage.is-dark .sc-autoplay-btn:hover {
     color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.5);
-    background: rgba(15, 23, 42, 0.78);
+    border-color: rgba(255, 255, 255, 0.52);
+    background: rgba(15, 23, 42, 0.82);
+  }
+  .showcase-stage.is-dark .sc-autoplay-btn.is-playing {
+    color: #67e8f9;
+    border-color: rgba(103, 232, 249, 0.6);
+    background: rgba(8, 51, 68, 0.72);
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.22);
   }
 
   .sc-inner {
@@ -1605,30 +1632,75 @@
   }
   .showcase-stage.is-dark .sc-step-counter { color: rgba(226, 232, 240, 0.72); }
 
-  .sc-progress-bars {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+  /* Interactive Clickable Step Pills */
+  .sc-step-pills {
+    display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    max-width: 240px;
     margin-bottom: 20px;
   }
-  .sc-pbar {
-    height: 3px;
-    border-radius: 999px;
-    background: rgba(24, 24, 27, 0.12);
+  .sc-step-pill {
+    position: relative;
     overflow: hidden;
-    transition: background-color 0.3s ease;
-  }
-  .showcase-stage.is-dark .sc-pbar { background: rgba(255, 255, 255, 0.16); }
-  .sc-pbar > span {
-    display: block;
-    height: 100%;
-    width: 0%;
+    height: 28px;
+    padding: 0 11px;
     border-radius: 999px;
-    background: linear-gradient(90deg, #06b6d4, #10b981);
+    border: 1px solid rgba(24, 24, 27, 0.14);
+    background: rgba(255, 255, 255, 0.65);
+    color: var(--ink-secondary);
+    font-family: inherit;
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.14s ease;
   }
-  .showcase-stage[data-phase="2"] .sc-pbar > span {
+  .sc-step-pill:hover {
+    color: var(--ink);
+    border-color: rgba(24, 24, 27, 0.42);
+    transform: translateY(-1px);
+  }
+  .sc-step-pill.is-active {
+    color: var(--ink);
+    border-color: rgba(6, 182, 212, 0.62);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 2px 10px rgba(6, 182, 212, 0.16);
+  }
+  .sc-pill-fill {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2.5px;
+    width: 0%;
+    background: linear-gradient(90deg, #06b6d4, #10b981);
+    pointer-events: none;
+  }
+  .showcase-stage.is-dark .sc-step-pill {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(226, 232, 240, 0.78);
+  }
+  .showcase-stage.is-dark .sc-step-pill:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .showcase-stage.is-dark .sc-step-pill.is-active {
+    color: #ffffff;
+    border-color: rgba(103, 232, 249, 0.65);
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 2px 12px rgba(6, 182, 212, 0.25);
+  }
+  .showcase-stage[data-phase="2"] .sc-step-pill.is-active {
+    border-color: rgba(251, 113, 133, 0.72);
+    box-shadow: 0 2px 12px rgba(244, 63, 94, 0.28);
+  }
+  .showcase-stage[data-phase="2"] .sc-pill-fill {
     background: linear-gradient(90deg, #f43f5e, #f59e0b);
+  }
+  .showcase-stage[data-phase="3"] .sc-step-pill.is-active {
+    border-color: rgba(52, 211, 153, 0.72);
+    box-shadow: 0 2px 12px rgba(16, 185, 129, 0.28);
   }
 
   .sc-headline {
@@ -2196,19 +2268,20 @@
 
   /* Responsive Showcase */
   @media (max-width: 860px) {
-    .showcase-track { height: 320vh; }
+    .showcase-track { height: 360vh; }
     .showcase-stage { min-height: 0; align-items: center; }
     .sc-inner {
       grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
-      padding: 44px 14px 14px;
+      gap: 12px;
+      padding: 50px 14px 12px;
       text-align: center;
     }
-    .sc-kicker-row, .sc-actions { justify-content: center; }
+    .sc-kicker-row, .sc-actions, .sc-step-pills { justify-content: center; }
     .sc-kicker-row { margin-bottom: 8px; }
-    .sc-progress-bars { margin: 0 auto 10px; max-width: 190px; }
-    .sc-headline { font-size: clamp(1.45rem, 6.2vw, 2.05rem); }
-    .sc-caption { margin: 6px auto 0; font-size: 0.82rem; min-height: 2.5em; line-height: 1.42; }
+    .sc-step-pills { margin: 0 auto 10px; gap: 5px; }
+    .sc-step-pill { height: 24px; padding: 0 8px; font-size: 0.63rem; }
+    .sc-headline { font-size: clamp(1.4rem, 6vw, 2rem); }
+    .sc-caption { margin: 6px auto 0; font-size: 0.81rem; min-height: 2.5em; line-height: 1.4; }
     .sc-actions { margin-top: 10px; gap: 10px; }
     .sc-primary-cta { height: 38px; padding: 0 16px; font-size: 0.82rem; }
     .sc-scroll-cue { display: none; }
@@ -2219,7 +2292,8 @@
     .sc-flip-wrap { min-height: 52px; }
     .sc-hand { font-size: 0.92rem; flex-wrap: wrap; }
     .sc-err-badge, .sc-ok-tag { font-size: 0.58rem; padding: 2px 6px; }
-    .sc-skip { top: 10px; right: 10px; padding: 5px 10px; font-size: 0.7rem; }
+    .sc-top-controls { top: 10px; right: 10px; gap: 6px; }
+    .sc-skip, .sc-autoplay-btn { height: 29px; padding: 0 10px; font-size: 0.69rem; }
     .sc-coaching-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
     .sc-mini-card { padding: 8px 9px; border-radius: 12px; }
     .sc-mini-title { font-size: 0.7rem; }
@@ -2239,7 +2313,7 @@
     .showcase-track { height: auto; }
     .showcase-stage { position: relative; top: 0; height: auto; min-height: 0; padding: 48px 0 36px; color: #f8fafc; }
     .sc-bg-mastery { opacity: 1 !important; }
-    .sc-scroll-cue, .sc-laser, .sc-ocr, .sc-photo-layer { display: none !important; }
+    .sc-scroll-cue, .sc-laser, .sc-ocr, .sc-photo-layer, .sc-autoplay-btn, .sc-step-pills { display: none !important; }
     .sc-card-rig { transform: none !important; }
     .sc-flip-inner { transform: rotateX(180deg) !important; }
     .sc-ans-bad { opacity: 0 !important; }
@@ -2278,7 +2352,10 @@
       <div id="scBgError" class="sc-bg-layer sc-bg-error" aria-hidden="true"></div>
       <div id="scBgMastery" class="sc-bg-layer sc-bg-mastery" aria-hidden="true"></div>
 
-      <a href="#scannerApp" class="sc-skip" onclick="scrollToScanner(event)">Skip to Scanner &darr;</a>
+      <div class="sc-top-controls">
+        <button type="button" id="scAutoPlayBtn" class="sc-autoplay-btn" aria-pressed="false" onclick="toggleShowcaseAutoPlay()">&#9654; Auto-Play</button>
+        <a href="#scannerApp" class="sc-skip" onclick="scrollToScanner(event)">Skip to Scanner &darr;</a>
+      </div>
 
       <div class="sc-inner">
         <div class="sc-copy">
@@ -2287,12 +2364,24 @@
             <span id="scStepCounter" class="sc-step-counter">01 / 04</span>
           </div>
 
-          <div class="sc-progress-bars" aria-hidden="true">
-            <div class="sc-pbar"><span id="scBar0"></span></div>
-            <div class="sc-pbar"><span id="scBar1"></span></div>
-            <div class="sc-pbar"><span id="scBar2"></span></div>
-            <div class="sc-pbar"><span id="scBar3"></span></div>
-          </div>
+          <nav class="sc-step-pills" aria-label="Showcase steps">
+            <button type="button" class="sc-step-pill is-active" data-step="0" onclick="jumpToShowcaseStep(0)" aria-current="step">
+              <span>1. Problem</span>
+              <span class="sc-pill-fill" id="scBar0" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="sc-step-pill" data-step="1" onclick="jumpToShowcaseStep(1)">
+              <span>2. Laser Scan</span>
+              <span class="sc-pill-fill" id="scBar1" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="sc-step-pill" data-step="2" onclick="jumpToShowcaseStep(2)">
+              <span>3. Error Found</span>
+              <span class="sc-pill-fill" id="scBar2" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="sc-step-pill" data-step="3" onclick="jumpToShowcaseStep(3)">
+              <span>4. Solution</span>
+              <span class="sc-pill-fill" id="scBar3" aria-hidden="true"></span>
+            </button>
+          </nav>
 
           <h1 id="scHeadline" class="sc-headline">Snap your handwritten<br />notebook work.</h1>
           <p id="scCaption" class="sc-caption">Real blue-ink handwriting, messy margins, crooked photos—AI reads every step cleanly.</p>
@@ -3557,6 +3646,7 @@ function show(d, recordDNA, isDemo = false) {
 // === Apple-Style Scroll-Driven Showcase Controller (60fps rAF, zero libraries) ===
 function scrollToScanner(event) {
   if (event) event.preventDefault();
+  if (typeof window.stopShowcaseAutoPlay === "function") window.stopShowcaseAutoPlay();
   const target = document.getElementById("scannerApp");
   if (!target) return;
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -3635,8 +3725,20 @@ function scrollToScanner(event) {
     }
   ];
 
+  const stepPills = Array.from(document.querySelectorAll(".sc-step-pill"));
+  const autoPlayBtn = document.getElementById("scAutoPlayBtn");
+  const STEP_TARGETS = [0, 0.35, 0.65, 0.95];
+  const LERP_FACTOR = 0.08;
+  const AUTO_PLAY_DURATION_MS = 5000;
+
   let activePhase = -1;
-  let ticking = false;
+  let targetProgress = 0;
+  let currentProgress = 0;
+  let lerpRafId = null;
+  let autoPlayRafId = null;
+  let autoPlayStart = 0;
+  let autoPlayFrom = 0;
+
   const clamp01 = v => Math.max(0, Math.min(1, v));
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -3652,10 +3754,16 @@ function scrollToScanner(event) {
     cardStatus.className = data.statusClass;
     track.setAttribute("data-phase", String(phaseIdx));
     stage.setAttribute("data-phase", String(phaseIdx));
+    stepPills.forEach((pill, idx) => {
+      const isActive = idx === phaseIdx;
+      pill.classList.toggle("is-active", isActive);
+      if (isActive) pill.setAttribute("aria-current", "step");
+      else pill.removeAttribute("aria-current");
+    });
   }
 
   function applyProgress(p) {
-    // 1. Update segmented phase progress bars
+    // 1. Update segmented phase pill progress fills
     bars.forEach((bar, i) => {
       const seg = clamp01((p - i * 0.25) / 0.25);
       bar.style.width = `${(seg * 100).toFixed(1)}%`;
@@ -3737,20 +3845,119 @@ function scrollToScanner(event) {
     rewardRow.classList.toggle("is-show", p >= 0.80);
   }
 
-  function updateFromScroll() {
-    ticking = false;
+  function getTrackMetrics() {
     const stickyTop = topbar ? topbar.offsetHeight : 60;
     const rect = track.getBoundingClientRect();
+    const trackTop = rect.top + window.scrollY;
     const maxScroll = Math.max(1, track.offsetHeight - stage.offsetHeight);
-    const p = clamp01((stickyTop - rect.top) / maxScroll);
-    applyProgress(p);
+    return { stickyTop, trackTop, maxScroll };
   }
 
-  function requestUpdate() {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(updateFromScroll);
+  function readScrollTarget() {
+    const { stickyTop, maxScroll } = getTrackMetrics();
+    const rect = track.getBoundingClientRect();
+    return clamp01((stickyTop - rect.top) / maxScroll);
   }
+
+  // Smooth 60fps Lerp Loop
+  function lerpLoop() {
+    currentProgress += (targetProgress - currentProgress) * LERP_FACTOR;
+    if (Math.abs(targetProgress - currentProgress) < 0.0004) {
+      currentProgress = targetProgress;
+    }
+    currentProgress = clamp01(currentProgress);
+    applyProgress(currentProgress);
+
+    if (Math.abs(targetProgress - currentProgress) >= 0.0004) {
+      lerpRafId = window.requestAnimationFrame(lerpLoop);
+    } else {
+      lerpRafId = null;
+    }
+  }
+
+  function ensureLerpRunning() {
+    if (lerpRafId !== null) return;
+    lerpRafId = window.requestAnimationFrame(lerpLoop);
+  }
+
+  function syncTargetFromScroll() {
+    targetProgress = readScrollTarget();
+    ensureLerpRunning();
+  }
+
+  // Auto-Play (0% -> 100% over ~5 seconds, cancels gracefully on manual scroll)
+  function stopAutoPlay() {
+    if (autoPlayRafId !== null) {
+      window.cancelAnimationFrame(autoPlayRafId);
+      autoPlayRafId = null;
+    }
+    if (autoPlayBtn) {
+      autoPlayBtn.classList.remove("is-playing");
+      autoPlayBtn.setAttribute("aria-pressed", "false");
+      autoPlayBtn.innerHTML = "&#9654; Auto-Play";
+    }
+  }
+  window.stopShowcaseAutoPlay = stopAutoPlay;
+
+  function autoPlayFrame(now) {
+    const { stickyTop, trackTop, maxScroll } = getTrackMetrics();
+    const remaining = Math.max(0.05, 1 - autoPlayFrom);
+    const duration = AUTO_PLAY_DURATION_MS * remaining;
+    const elapsed = Math.max(0, now - autoPlayStart);
+    const t = clamp01(elapsed / duration);
+    const nextP = clamp01(autoPlayFrom + (1 - autoPlayFrom) * t);
+
+    targetProgress = nextP;
+    window.scrollTo({ top: Math.round(trackTop - stickyTop + nextP * maxScroll), behavior: "auto" });
+    ensureLerpRunning();
+
+    if (t < 1) {
+      autoPlayRafId = window.requestAnimationFrame(autoPlayFrame);
+    } else {
+      stopAutoPlay();
+    }
+  }
+
+  window.toggleShowcaseAutoPlay = function () {
+    if (autoPlayRafId !== null) {
+      stopAutoPlay();
+      return;
+    }
+    const startP = readScrollTarget();
+    autoPlayFrom = startP >= 0.96 ? 0 : startP;
+    if (autoPlayFrom === 0) {
+      const { stickyTop, trackTop } = getTrackMetrics();
+      window.scrollTo({ top: Math.round(trackTop - stickyTop), behavior: "auto" });
+      currentProgress = 0;
+      targetProgress = 0;
+      applyProgress(0);
+    }
+    autoPlayStart = performance.now();
+    if (autoPlayBtn) {
+      autoPlayBtn.classList.add("is-playing");
+      autoPlayBtn.setAttribute("aria-pressed", "true");
+      autoPlayBtn.innerHTML = "&#9632; Stop";
+    }
+    autoPlayRafId = window.requestAnimationFrame(autoPlayFrame);
+  };
+
+  window.jumpToShowcaseStep = function (stepIdx) {
+    stopAutoPlay();
+    const pct = STEP_TARGETS[stepIdx] ?? 0;
+    const { stickyTop, trackTop, maxScroll } = getTrackMetrics();
+    const destY = Math.round(trackTop - stickyTop + pct * maxScroll);
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: destY, behavior: reduced ? "auto" : "smooth" });
+  };
+
+  // Cancel Auto-Play gracefully when user manually scrolls
+  window.addEventListener("wheel", () => { if (autoPlayRafId !== null) stopAutoPlay(); }, { passive: true });
+  window.addEventListener("touchstart", () => { if (autoPlayRafId !== null) stopAutoPlay(); }, { passive: true });
+  window.addEventListener("keydown", e => {
+    if (autoPlayRafId !== null && ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key)) {
+      stopAutoPlay();
+    }
+  }, { passive: true });
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reducedMotion) {
@@ -3758,9 +3965,13 @@ function scrollToScanner(event) {
     return;
   }
 
-  window.addEventListener("scroll", requestUpdate, { passive: true });
-  window.addEventListener("resize", requestUpdate, { passive: true });
-  updateFromScroll();
+  // Initialize cleanly without lag on first paint
+  targetProgress = readScrollTarget();
+  currentProgress = targetProgress;
+  applyProgress(currentProgress);
+
+  window.addEventListener("scroll", syncTargetFromScroll, { passive: true });
+  window.addEventListener("resize", syncTargetFromScroll, { passive: true });
 })();
 </script>
 </body>
