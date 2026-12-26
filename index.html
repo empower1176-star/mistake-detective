@@ -4398,16 +4398,37 @@ function scrollToScanner(event) {
     lerpRafId = window.requestAnimationFrame(lerpLoop);
   }
 
+  function cancelLerp() {
+    if (lerpRafId !== null) {
+      window.cancelAnimationFrame(lerpRafId);
+      lerpRafId = null;
+    }
+  }
+
+  let ignoreScrollUntil = 0;
+  function scrollInstant(top) {
+    const dest = Math.max(0, Math.round(top));
+    try {
+      window.scrollTo({ top: dest, behavior: "instant" });
+    } catch {
+      window.scrollTo(0, dest);
+    }
+  }
+
   function syncTargetFromScroll() {
+    if (autoPlayRafId !== null || performance.now() < ignoreScrollUntil) return;
     targetProgress = readScrollTarget();
     ensureLerpRunning();
   }
 
   // Auto-Play (0% -> 100% over ~5 seconds, cancels gracefully on manual scroll)
-  function stopAutoPlay() {
+  function stopAutoPlay(fromUserInput = false) {
     if (autoPlayRafId !== null) {
       window.cancelAnimationFrame(autoPlayRafId);
       autoPlayRafId = null;
+    }
+    if (fromUserInput) {
+      ignoreScrollUntil = 0;
     }
     if (autoPlayBtn) {
       autoPlayBtn.classList.remove("is-playing");
@@ -4415,7 +4436,7 @@ function scrollToScanner(event) {
       autoPlayBtn.innerHTML = "&#9654; Auto-Play";
     }
   }
-  window.stopShowcaseAutoPlay = stopAutoPlay;
+  window.stopShowcaseAutoPlay = () => stopAutoPlay(true);
 
   function autoPlayFrame(now) {
     const { stickyTop, trackTop, maxScroll } = getTrackMetrics();
@@ -4423,29 +4444,34 @@ function scrollToScanner(event) {
     const duration = AUTO_PLAY_DURATION_MS * remaining;
     const elapsed = Math.max(0, now - autoPlayStart);
     const t = clamp01(elapsed / duration);
-    const nextP = clamp01(autoPlayFrom + (1 - autoPlayFrom) * t);
+    const nextP = t >= 1 ? 1 : clamp01(autoPlayFrom + (1 - autoPlayFrom) * t);
 
+    cancelLerp();
     targetProgress = nextP;
-    window.scrollTo({ top: Math.round(trackTop - stickyTop + nextP * maxScroll), behavior: "auto" });
-    ensureLerpRunning();
+    currentProgress = nextP;
+    applyProgress(nextP);
+    ignoreScrollUntil = now + 250;
+    scrollInstant(trackTop - stickyTop + nextP * maxScroll);
 
     if (t < 1) {
       autoPlayRafId = window.requestAnimationFrame(autoPlayFrame);
     } else {
-      stopAutoPlay();
+      stopAutoPlay(false);
     }
   }
 
   window.toggleShowcaseAutoPlay = function () {
     if (autoPlayRafId !== null) {
-      stopAutoPlay();
+      stopAutoPlay(true);
       return;
     }
     const startP = readScrollTarget();
     autoPlayFrom = startP >= 0.96 ? 0 : startP;
     if (autoPlayFrom === 0) {
       const { stickyTop, trackTop } = getTrackMetrics();
-      window.scrollTo({ top: Math.round(trackTop - stickyTop), behavior: "auto" });
+      cancelLerp();
+      ignoreScrollUntil = performance.now() + 250;
+      scrollInstant(trackTop - stickyTop);
       currentProgress = 0;
       targetProgress = 0;
       applyProgress(0);
@@ -4460,20 +4486,21 @@ function scrollToScanner(event) {
   };
 
   window.jumpToShowcaseStep = function (stepIdx) {
-    stopAutoPlay();
+    stopAutoPlay(true);
     const pct = STEP_TARGETS[stepIdx] ?? 0;
     const { stickyTop, trackTop, maxScroll } = getTrackMetrics();
     const destY = Math.round(trackTop - stickyTop + pct * maxScroll);
     const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: destY, behavior: reduced ? "auto" : "smooth" });
+    if (reduced) scrollInstant(destY);
+    else window.scrollTo({ top: destY, behavior: "smooth" });
   };
 
   // Cancel Auto-Play gracefully when user manually scrolls
-  window.addEventListener("wheel", () => { if (autoPlayRafId !== null) stopAutoPlay(); }, { passive: true });
-  window.addEventListener("touchstart", () => { if (autoPlayRafId !== null) stopAutoPlay(); }, { passive: true });
+  window.addEventListener("wheel", () => { if (autoPlayRafId !== null || performance.now() < ignoreScrollUntil) stopAutoPlay(true); }, { passive: true });
+  window.addEventListener("touchstart", () => { if (autoPlayRafId !== null || performance.now() < ignoreScrollUntil) stopAutoPlay(true); }, { passive: true });
   window.addEventListener("keydown", e => {
-    if (autoPlayRafId !== null && ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key)) {
-      stopAutoPlay();
+    if ((autoPlayRafId !== null || performance.now() < ignoreScrollUntil) && ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key)) {
+      stopAutoPlay(true);
     }
   }, { passive: true });
 
