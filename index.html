@@ -3,7 +3,19 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Mistake Detective diagnoses handwritten math and science work step by step — highlighting valid reasoning, flagging exact errors, and offering hint-first coaching privately in your browser." />
+<meta name="description" content="Mistake Detective diagnoses handwritten math and science work step by step — highlighting valid reasoning, flagging exact errors, and coaching you with hints, Twin Questions, and Study Cards." />
+<meta name="theme-color" content="#18181b" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Mistake Detective — Visual AI Diagnostic Tutor" />
+<meta property="og:description" content="Snap or paste handwritten math &amp; science work for step-by-step green/red diagnostics, hint-first coaching, Twin Practice Questions, and shareable Study Cards." />
+<meta property="og:url" content="https://empower1176-star.github.io/mistake-detective/" />
+<meta property="og:image" content="https://empower1176-star.github.io/mistake-detective/og-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Mistake Detective — Visual AI Diagnostic Tutor" />
+<meta name="twitter:description" content="Step-by-step AI diagnostics for handwritten homework: find the exact mistake, get hint-first coaching, practice a Twin Question, and export a Study Card." />
+<meta name="twitter:image" content="https://empower1176-star.github.io/mistake-detective/og-preview.png" />
 <title>Mistake Detective — Visual AI Diagnostic Tutor</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181B'/%3E%3Ccircle cx='14' cy='14' r='6.5' fill='none' stroke='%23FFFFFF' stroke-width='2.4'/%3E%3Cpath d='m23.5 23.5-4.6-4.6' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='m11.5 14.1 1.7 1.7 3.3-3.5' fill='none' stroke='%2334D399' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2622,6 +2634,251 @@
     .report-head-top { align-items: center; }
     .btn-save-card { height: 30px; padding: 0 10px; font-size: 0.72rem; }
   }
+
+  /* Paste Tip Row & Mini Paste Button */
+  .drop-tip-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .drop-tip-row .drop-paste-tip { margin-top: 0; }
+  .btn-paste-mini {
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-secondary);
+    font-size: 0.7rem;
+    font-weight: 600;
+    gap: 5px;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-paste-mini:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: var(--surface-muted);
+  }
+
+  /* Remove Uploaded Image Button */
+  .preview-clear-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 4;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(15, 23, 42, 0.76);
+    color: #f8fafc;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);
+  }
+  .preview-clear-btn:hover {
+    background: rgba(225, 29, 72, 0.92);
+    border-color: rgba(251, 113, 133, 0.6);
+  }
+
+  /* Inline Retry Button */
+  .retry-wrap {
+    display: none;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .retry-wrap.is-show { display: flex; }
+  .btn-retry {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--bad-border);
+    background: var(--bad-bg);
+    color: var(--bad-text);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+  .btn-retry:hover {
+    background: var(--bad-solid);
+    border-color: var(--bad-solid);
+    color: #ffffff;
+  }
+
+  /* Recent Scans History Panel */
+  .history-panel {
+    padding: 14px 20px;
+    margin-bottom: 18px;
+  }
+  .history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .history-toggle {
+    flex: 1;
+    justify-content: flex-start;
+    background: transparent;
+    border: none;
+    padding: 2px 0;
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    gap: 8px;
+  }
+  .history-toggle:hover { color: var(--link); }
+  .history-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+    letter-spacing: 0;
+  }
+  .history-chev {
+    margin-left: auto;
+    color: var(--ink-muted);
+    transition: transform 0.18s ease;
+  }
+  .history-panel.is-open .history-chev { transform: rotate(180deg); }
+  .history-body {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .history-panel.is-open .history-body { display: block; }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .history-item {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+  }
+  .history-item:hover {
+    border-color: var(--border-strong);
+    background: var(--surface);
+  }
+  .history-main {
+    min-width: 0;
+    flex: 1;
+  }
+  .history-prob {
+    font-size: 0.81rem;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-meta {
+    margin-top: 2px;
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .history-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    color: var(--ok-text);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .history-score.is-low {
+    background: var(--bad-bg);
+    border-color: var(--bad-border);
+    color: var(--bad-text);
+  }
+
+  /* Interactive "Check My Fix" Self-Check */
+  .btn-try-fix {
+    background: var(--link-soft);
+    border: 1px solid #bfdbfe;
+    color: var(--link);
+  }
+  .btn-try-fix:hover {
+    background: #dbeafe;
+    border-color: #93c5fd;
+  }
+  .try-fix-box {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+    border: 1px solid var(--border-strong);
+  }
+  .try-fix-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .try-fix-input {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+  }
+  .try-fix-input:focus {
+    outline: none;
+    border-color: var(--link);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  }
+  .try-fix-check {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 0.76rem;
+    flex-shrink: 0;
+  }
+  .try-fix-check:hover { background: var(--accent-hover); }
+  .try-fix-msg {
+    margin-top: 7px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    line-height: 1.4;
+  }
+  .try-fix-msg.is-ok { color: var(--ok-text); }
+  .try-fix-msg.is-warn { color: var(--hint-text); }
 </style>
 </head>
 <body>
@@ -2637,9 +2894,9 @@
         </span>
         <span>Mistake Detective</span>
       </a>
-      <div class="privacy-pill" title="API key and photos never leave your browser">
+      <div class="privacy-pill" title="BYOK calls go directly from your browser to Gemini. Free and Pro scans route through our Cloudflare Worker without storing your photos.">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>Browser-only</span>
+        <span>Privacy-first</span>
       </div>
     </div>
   </header>
@@ -2902,10 +3159,19 @@
             <div class="drop-sub">Snap handwritten or typed steps</div>
             <div id="fileName" class="file-name"></div>
           </div>
-          <div class="drop-paste-tip">Tip: Press <kbd>Ctrl+V</kbd> (or <kbd>Cmd+V</kbd>) to paste a screenshot.</div>
+          <div class="drop-tip-row">
+            <div class="drop-paste-tip">Tip: Press <kbd>Ctrl+V</kbd> (or <kbd>Cmd+V</kbd>) to paste</div>
+            <button type="button" id="pasteBtn" class="btn-paste-mini" onclick="pasteFromClipboardButton()">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/></svg>
+              Paste Image
+            </button>
+          </div>
 
           <div id="previewBox" class="preview-box">
             <img id="prev" alt="Uploaded solution preview" />
+            <button type="button" id="clearImgBtn" class="preview-clear-btn" onclick="clearUploadedImage()" aria-label="Remove uploaded image" title="Remove photo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
             <div class="scanner" aria-hidden="true"></div>
           </div>
         </div>
@@ -2917,9 +3183,12 @@
         <button type="button" class="btn-secondary" onclick="runDemo()">Try Instant Demo (No Key Needed)</button>
 
         <div id="msg" aria-live="polite"></div>
+        <div id="retryWrap" class="retry-wrap">
+          <button type="button" id="retryBtn" class="btn-retry" onclick="runAI()">Try Again</button>
+        </div>
 
         <div class="panel-footnote">
-          Your API key and photos stay strictly in your browser—nothing is stored on a server.
+          Photos are compressed in your browser before upload and never stored. BYOK calls go straight to Gemini; Free/Pro scans route through our Cloudflare Worker.
         </div>
       </aside>
 
@@ -2931,6 +3200,20 @@
             <button type="button" class="btn-text" onclick="resetDNA()">Reset</button>
           </div>
           <div id="dnaList" class="dna-list"></div>
+        </section>
+
+        <section id="historyCard" class="panel history-panel" style="display:none;" aria-label="Recent diagnostic scans">
+          <div class="history-head">
+            <button type="button" id="historyToggle" class="history-toggle" aria-expanded="false" aria-controls="historyBody" onclick="toggleHistoryPanel()">
+              <span>Recent Scans</span>
+              <span id="historyCount" class="history-count">0</span>
+              <svg class="history-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <button type="button" class="btn-text" onclick="clearHistory()">Clear</button>
+          </div>
+          <div id="historyBody" class="history-body">
+            <div id="historyList" class="history-list"></div>
+          </div>
         </section>
 
         <!-- Clean Empty State Before Analysis -->
@@ -3348,9 +3631,11 @@ keyInput.addEventListener("input", () => {
   syncFeatureLocks();
 });
 
-function setStatus(text, tone = "") {
+function setStatus(text, tone = "", showRetry = false) {
   msgEl.textContent = text;
   msgEl.className = tone ? `is-${tone}` : "";
+  const retryWrap = document.getElementById("retryWrap");
+  if (retryWrap) retryWrap.classList.toggle("is-show", Boolean(showRetry && imgData));
 }
 function setModalStatus(text, tone = "") {
   modalMsgEl.textContent = text;
@@ -3698,20 +3983,312 @@ document.addEventListener("paste", e => {
   }
 });
 
+const HISTORY_STORAGE_KEY = "md_scan_history";
+const HISTORY_MAX = 12;
+let activeHistoryId = null;
+
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function estimateBase64Bytes(b64) {
+  if (!b64) return 0;
+  return Math.round((b64.length * 3) / 4);
+}
+
+function compressImageDataUrl(dataUrl, originalMime) {
+  return new Promise((resolve, reject) => {
+    if (typeof Image === "undefined" || typeof document.createElement !== "function") {
+      resolve({ dataUrl, mimeType: originalMime || "image/jpeg", compressed: false });
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const maxEdge = 1600;
+        const origBytes = estimateBase64Bytes(dataUrl.split(",")[1] || "");
+        const shouldResize = Math.max(w, h) > maxEdge;
+        const shouldReencode = origBytes > 300 * 1024;
+        if (!shouldResize && !shouldReencode) {
+          resolve({ dataUrl, mimeType: originalMime || "image/jpeg", compressed: false });
+          return;
+        }
+        const scale = shouldResize ? maxEdge / Math.max(w, h) : 1;
+        const tw = Math.max(1, Math.round(w * scale));
+        const th = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement("canvas");
+        if (!canvas || typeof canvas.getContext !== "function") {
+          resolve({ dataUrl, mimeType: originalMime || "image/jpeg", compressed: false });
+          return;
+        }
+        canvas.width = tw;
+        canvas.height = th;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve({ dataUrl, mimeType: originalMime || "image/jpeg", compressed: false });
+          return;
+        }
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, tw, th);
+        ctx.drawImage(img, 0, 0, tw, th);
+        const outUrl = canvas.toDataURL("image/jpeg", 0.84);
+        const outBytes = estimateBase64Bytes(outUrl.split(",")[1] || "");
+        if (outBytes > 0 && outBytes < origBytes) {
+          resolve({ dataUrl: outUrl, mimeType: "image/jpeg", compressed: true });
+        } else {
+          resolve({ dataUrl, mimeType: originalMime || "image/jpeg", compressed: false });
+        }
+      } catch {
+        resolve({ dataUrl, mimeType: originalMime || "image/jpeg", compressed: false });
+      }
+    };
+    img.onerror = () => reject(new Error("UNSUPPORTED_IMAGE"));
+    img.src = dataUrl;
+  });
+}
+
+function clearUploadedImage() {
+  imgData = "";
+  imgType = "image/jpeg";
+  const pic = document.getElementById("pic");
+  if (pic) pic.value = "";
+  const prev = document.getElementById("prev");
+  if (prev) prev.removeAttribute("src");
+  const box = document.getElementById("previewBox");
+  if (box) {
+    box.style.display = "none";
+    box.classList.remove("scanning");
+  }
+  const fn = document.getElementById("fileName");
+  if (fn) {
+    fn.textContent = "";
+    fn.style.display = "none";
+  }
+  setStatus("");
+}
+
+async function pasteFromClipboardButton() {
+  if (!navigator.clipboard || typeof navigator.clipboard.read !== "function") {
+    showToast("Press Ctrl+V (or Cmd+V) to paste a screenshot.", "err");
+    return;
+  }
+  try {
+    const items = await navigator.clipboard.read();
+    for (const item of items) {
+      const imgTypeFound = (item.types || []).find(t => t.startsWith("image/"));
+      if (imgTypeFound) {
+        const blob = await item.getType(imgTypeFound);
+        const file = new File([blob], "pasted-screenshot.png", { type: imgTypeFound });
+        loadImageFile(file, "pasted-screenshot.png");
+        if (dropzone) {
+          dropzone.classList.add("paste-flash");
+          setTimeout(() => dropzone.classList.remove("paste-flash"), 900);
+        }
+        showToast("Image pasted from clipboard!", "ok");
+        return;
+      }
+    }
+    showToast("No image found in clipboard. Copy a screenshot first.", "err");
+  } catch {
+    showToast("Clipboard blocked — press Ctrl+V (or Cmd+V) on the page.", "err");
+  }
+}
+
 function loadImageFile(f, fallbackName = "Selected image") {
-  imgType = f.type || "image/jpeg";
+  const fileName = f.name || fallbackName;
+  const rawType = String(f.type || "").toLowerCase();
+  const isHeicName = /\.(heic|heif)$/i.test(fileName);
+  if (rawType && !rawType.startsWith("image/") && !isHeicName) {
+    setStatus("Please select an image file (JPG, PNG, or WebP).", "err");
+    return;
+  }
+
   const r = new FileReader();
-  r.onload = () => {
-    document.getElementById("prev").src = r.result;
-    document.getElementById("previewBox").style.display = "block";
-    const fn = document.getElementById("fileName");
-    fn.textContent = f.name || fallbackName;
-    fn.style.display = "inline-block";
-    imgData = r.result.split(",")[1];
-    setStatus("Photo ready to analyze.");
+  r.onload = async () => {
+    const rawDataUrl = String(r.result || "");
+    const rawBytes = f.size || estimateBase64Bytes(rawDataUrl.split(",")[1] || "");
+    try {
+      const opt = await compressImageDataUrl(rawDataUrl, rawType || "image/jpeg");
+      const finalBytes = estimateBase64Bytes((opt.dataUrl.split(",")[1] || ""));
+      document.getElementById("prev").src = opt.dataUrl;
+      document.getElementById("previewBox").style.display = "block";
+      const fn = document.getElementById("fileName");
+      fn.textContent = opt.compressed && rawBytes > finalBytes
+        ? `${fileName} · ${formatBytes(rawBytes)} → ${formatBytes(finalBytes)}`
+        : fileName;
+      fn.style.display = "inline-block";
+      imgType = opt.mimeType || "image/jpeg";
+      imgData = opt.dataUrl.split(",")[1];
+      setStatus("Photo ready to analyze.");
+    } catch {
+      const msg = isHeicName || rawType.includes("heic") || rawType.includes("heif")
+        ? "This browser can't decode HEIC photos directly. Save/export as JPG or PNG and try again."
+        : "Couldn't read that image. Try a JPG, PNG, or WebP screenshot.";
+      clearUploadedImage();
+      setStatus(msg, "err");
+      showToast(msg, "err");
+    }
   };
   r.readAsDataURL(f);
 }
+
+function parseModelJson(rawText) {
+  const cleaned = String(rawText || "")
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    // Fallback: extract the first balanced JSON object if extra commentary was returned
+    const start = cleaned.indexOf("{");
+    if (start === -1) throw new Error("AI returned invalid JSON. Please try again.");
+    let depth = 0;
+    let inStr = false;
+    let escaped = false;
+    for (let i = start; i < cleaned.length; i++) {
+      const ch = cleaned[i];
+      if (inStr) {
+        if (escaped) escaped = false;
+        else if (ch === "\\") escaped = true;
+        else if (ch === '"') inStr = false;
+      } else {
+        if (ch === '"') inStr = true;
+        else if (ch === "{") depth++;
+        else if (ch === "}") {
+          depth--;
+          if (depth === 0) return JSON.parse(cleaned.slice(start, i + 1));
+        }
+      }
+    }
+    throw new Error("AI returned incomplete JSON. Please try again.");
+  }
+}
+
+function getHistory() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveToHistory(report) {
+  if (!report || !report.problem_detected) return null;
+  const steps = Array.isArray(report.steps) ? report.steps : [];
+  const okCount = steps.filter(s => s.status === "correct").length;
+  const pct = steps.length ? Math.round((okCount / steps.length) * 100) : 0;
+  const tags = [...new Set(steps.filter(s => s.status !== "correct").map(s => String(s.error_type || "").trim()).filter(Boolean))];
+  const entry = {
+    id: `scan_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    createdAt: Date.now(),
+    problem: String(report.problem_detected),
+    okCount,
+    total: steps.length,
+    pct,
+    tags,
+    report,
+    twin: null
+  };
+  const next = [entry, ...getHistory()].slice(0, HISTORY_MAX);
+  try {
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota errors gracefully
+  }
+  activeHistoryId = entry.id;
+  renderHistory();
+  return entry.id;
+}
+
+function attachTwinToActiveHistory(twin) {
+  if (!activeHistoryId || !twin) return;
+  const list = getHistory();
+  const idx = list.findIndex(item => item.id === activeHistoryId);
+  if (idx === -1) return;
+  list[idx].twin = twin;
+  try {
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
+  } catch {}
+  renderHistory();
+}
+
+function formatRelativeTime(ts) {
+  const diff = Math.max(0, Date.now() - Number(ts || 0));
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return "Just now";
+  if (min < 60) return `${min}m ago`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return `${hr}h ago`;
+  const days = Math.floor(hr / 24);
+  return `${days}d ago`;
+}
+
+function renderHistory() {
+  const card = document.getElementById("historyCard");
+  const listEl = document.getElementById("historyList");
+  const countEl = document.getElementById("historyCount");
+  if (!card || !listEl) return;
+  const items = getHistory();
+  if (!items.length) {
+    card.style.display = "none";
+    card.classList.remove("is-open");
+    return;
+  }
+  card.style.display = "block";
+  if (countEl) countEl.textContent = String(items.length);
+  listEl.innerHTML = items.map(item => {
+    const low = item.pct < 100;
+    const tagText = item.tags && item.tags.length ? item.tags.slice(0, 2).join(" · ") : "Clean solve";
+    return `<button type="button" class="history-item" onclick="openHistoryItem('${esc(item.id)}')">
+      <div class="history-main">
+        <div class="history-prob">${esc(item.problem)}</div>
+        <div class="history-meta">
+          <span>${esc(formatRelativeTime(item.createdAt))}</span>
+          <span>&middot;</span>
+          <span>${esc(tagText)}</span>
+          ${item.twin ? `<span>&middot; Twin saved</span>` : ""}
+        </div>
+      </div>
+      <span class="history-score${low ? " is-low" : ""}">${item.okCount}/${item.total}</span>
+    </button>`;
+  }).join("");
+}
+
+function toggleHistoryPanel() {
+  const card = document.getElementById("historyCard");
+  const btn = document.getElementById("historyToggle");
+  if (!card || !btn) return;
+  const open = card.classList.toggle("is-open");
+  btn.setAttribute("aria-expanded", String(open));
+}
+
+function openHistoryItem(id) {
+  const item = getHistory().find(x => x.id === id);
+  if (!item || !item.report) return;
+  activeHistoryId = item.id;
+  show(item.report, false, false, true);
+  if (item.twin) renderTwinCard(item.twin);
+  setStatus("Loaded from Recent Scans.", "ok");
+  const out = document.getElementById("out");
+  if (out) out.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function clearHistory() {
+  localStorage.removeItem(HISTORY_STORAGE_KEY);
+  activeHistoryId = null;
+  renderHistory();
+  showToast("Scan history cleared.", "ok");
+}
+
+renderHistory();
 
 async function runAI() {
   const userKey = getByokKey();
@@ -3764,8 +4341,7 @@ async function runAI() {
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error.message);
-      const txt = data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "");
-      parsed = JSON.parse(txt);
+      parsed = parseModelJson(data.candidates[0].content.parts[0].text);
       show(parsed, true, false);
       setStatus("Diagnosis complete (BYOK — no credits used).", "ok");
     } else {
@@ -3784,9 +4360,7 @@ async function runAI() {
         throw new Error(data.error || "Please verify your Google account first.");
       }
       if (!res.ok || data.error) throw new Error(data.error?.message || data.error || "Backend scan failed.");
-      parsed = data.result || JSON.parse(
-        data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "")
-      );
+      parsed = data.result || parseModelJson(data.candidates[0].content.parts[0].text);
       if (data.ipVerified) renderGoogleAndIpUI(data);
       show(parsed, true, false);
       if (proCode && data.tier === "pro") {
@@ -3798,7 +4372,7 @@ async function runAI() {
       }
     }
   } catch (err) {
-    setStatus("Error: " + err.message, "err");
+    setStatus("Error: " + err.message, "err", true);
   } finally {
     box.classList.remove("scanning");
   }
@@ -4022,8 +4596,7 @@ async function generateTwinQuestion() {
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error.message);
-      const txt = data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "");
-      twin = JSON.parse(txt);
+      twin = parseModelJson(data.candidates[0].content.parts[0].text);
     } else {
       const headers = { "Content-Type": "application/json" };
       if (proCode) headers["X-Pro-Code"] = proCode;
@@ -4039,9 +4612,7 @@ async function generateTwinQuestion() {
         throw new Error(data.error || "Please verify your Google account first.");
       }
       if (!res.ok || data.error) throw new Error(data.error?.message || data.error || "Could not generate Twin Question.");
-      twin = data.result || JSON.parse(
-        data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "")
-      );
+      twin = data.result || parseModelJson(data.candidates[0].content.parts[0].text);
       if (data.ipVerified) renderGoogleAndIpUI(data);
       if (!proCode || data.tier !== "pro") {
         if (typeof data.twinUsed === "number") {
@@ -4053,6 +4624,7 @@ async function generateTwinQuestion() {
       }
     }
     renderTwinCard(twin);
+    if (!isDemoReport) attachTwinToActiveHistory(twin);
     setStatus("Twin Question ready!", "ok");
   } catch (err) {
     setStatus("Error: " + err.message, "err");
@@ -4087,16 +4659,65 @@ function toggleBox(id, btn, showLabel, hideLabel) {
   }
 }
 
-function show(d, recordDNA, isDemo = false) {
+function normalizeMathText(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[−–—]/g, "-")
+    .replace(/[×·]/g, "*")
+    .replace(/÷/g, "/")
+    .replace(/\s+/g, "")
+    .replace(/[.,;:!?]+$/g, "");
+}
+
+function checkStudentFix(idx) {
+  const input = document.getElementById(`tryInput_${idx}`);
+  const msg = document.getElementById(`tryMsg_${idx}`);
+  if (!input || !msg) return;
+  const step = lastDiagnosis?.steps?.[idx];
+  const rawAttempt = input.value.trim();
+  if (!rawAttempt) {
+    msg.className = "try-fix-msg is-warn";
+    msg.textContent = "Type your corrected step or answer first.";
+    input.focus();
+    return;
+  }
+
+  const attempt = normalizeMathText(rawAttempt);
+  const feedback = String(step?.feedback || "");
+  const eqMatches = feedback.match(/[a-z0-9()+\-−–/*^.]+\s*=\s*[-−–+]?[a-z0-9()+\-−–/*^.]+/gi) || [];
+  const normFeedback = normalizeMathText(feedback);
+  const candidates = eqMatches.map(m => normalizeMathText(m));
+  const rhsCandidates = eqMatches
+    .map(m => normalizeMathText(m.split("=").slice(1).join("=")))
+    .filter(Boolean);
+
+  const exactEq = candidates.some(c => c === attempt);
+  const exactRhs = rhsCandidates.some(r => r === attempt);
+  const isMathLike = /\d/.test(attempt) && /^[a-z0-9+\-*/^().=]+$/.test(attempt);
+  const contained = isMathLike && attempt.length >= 3 && normFeedback.includes(attempt);
+
+  if (exactEq || exactRhs || contained) {
+    msg.className = "try-fix-msg is-ok";
+    msg.textContent = "Spot on! Your correction matches the right step.";
+    showToast("Nice fix! Step looks right.", "ok");
+  } else {
+    msg.className = "try-fix-msg is-warn";
+    msg.textContent = "Not quite yet — try checking the sign/operation, or open Show Hint / Reveal Full Fix.";
+  }
+}
+
+function show(d, recordDNA, isDemo = false, fromHistory = false) {
   lastDiagnosis = d;
   lastTwin = null;
   isDemoReport = Boolean(isDemo);
+  if (isDemo) activeHistoryId = null;
   const twinCard = document.getElementById("twinCard");
   twinCard.classList.remove("is-open");
   twinCard.innerHTML = "";
 
   const steps = d.steps || [];
   if (recordDNA) saveDNA(steps);
+  if (!isDemo && !fromHistory) saveToHistory(d);
   const okCount = steps.filter(s => s.status === "correct").length;
   const pct = steps.length ? Math.round((okCount / steps.length) * 100) : 0;
 
@@ -4125,7 +4746,7 @@ function show(d, recordDNA, isDemo = false) {
         </div>
       </div>`;
     }
-    const hintId = `hint_${i}`, fixId = `fix_${i}`;
+    const hintId = `hint_${i}`, fixId = `fix_${i}`, tryId = `try_${i}`;
     return `<div class="step-row bad" ${delay}>
       <div class="step-node">${xSvg}</div>
       <div class="step-card">
@@ -4136,7 +4757,15 @@ function show(d, recordDNA, isDemo = false) {
         <div class="math">${esc(s.student_text)}</div>
         <div class="step-actions">
           ${s.hint ? `<button type="button" class="btn-toggle btn-hint" aria-expanded="false" aria-controls="${hintId}" onclick="toggleBox('${hintId}', this, 'Show Hint', 'Hide Hint')">Show Hint</button>` : ""}
+          <button type="button" class="btn-toggle btn-try-fix" aria-expanded="false" aria-controls="${tryId}" onclick="toggleBox('${tryId}', this, 'Check My Fix', 'Hide Check')">Check My Fix</button>
           <button type="button" class="btn-toggle btn-fix" aria-expanded="false" aria-controls="${fixId}" onclick="toggleBox('${fixId}', this, 'Reveal Full Fix', 'Hide Fix')">Reveal Full Fix</button>
+        </div>
+        <div id="${tryId}" class="try-fix-box">
+          <div class="try-fix-row">
+            <input type="text" id="tryInput_${i}" class="try-fix-input" placeholder="Type corrected step (e.g. 2x = 10)" onkeydown="if(event.key==='Enter') checkStudentFix(${i})" />
+            <button type="button" class="try-fix-check" onclick="checkStudentFix(${i})">Check</button>
+          </div>
+          <div id="tryMsg_${i}" class="try-fix-msg" aria-live="polite"></div>
         </div>
         ${s.hint ? `<div id="${hintId}" class="reveal-box is-hint"><strong>Hint:</strong>${esc(s.hint)}</div>` : ""}
         <div id="${fixId}" class="reveal-box is-fix"><strong>Fix:</strong>${esc(s.feedback)}</div>
