@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181B'/%3E%3Ccircle cx='14' cy='14' r='6.5' fill='none' stroke='%23FFFFFF' stroke-width='2.4'/%3E%3Cpath d='m23.5 23.5-4.6-4.6' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='m11.5 14.1 1.7 1.7 3.3-3.5' fill='none' stroke='%2334D399' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root {
@@ -132,7 +132,8 @@
     padding: 36px 0 28px;
     max-width: 680px;
   }
-  .intro h1 {
+  .intro h1,
+  .intro .intro-title {
     margin: 0;
     font-size: clamp(1.75rem, 3.2vw, 2.35rem);
     font-weight: 700;
@@ -1453,11 +1454,569 @@
     .byok-actions { flex-direction: column; }
   }
 
+  /* === Scroll-Driven Showcase ("How Mistake Detective Works") === */
+  #scannerApp {
+    scroll-margin-top: 72px;
+  }
+
+  .showcase-track {
+    position: relative;
+    height: 300vh;
+    width: 100%;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .showcase-stage {
+    position: sticky;
+    top: 60px;
+    height: calc(100dvh - 60px);
+    min-height: 540px;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse 65% 55% at 72% 45%, rgba(6, 182, 212, 0.11), transparent 65%),
+      radial-gradient(ellipse 55% 48% at 24% 72%, rgba(16, 185, 129, 0.09), transparent 62%),
+      radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255, 255, 255, 0.92), transparent 72%);
+  }
+
+  .sc-skip {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(207, 203, 192, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-sm);
+    transition: color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
+  }
+  .sc-skip:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+    background: rgba(255, 255, 255, 0.96);
+    transform: translateY(-1px);
+  }
+
+  .sc-inner {
+    width: 100%;
+    max-width: 1040px;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: 44px;
+    align-items: center;
+  }
+
+  /* Left Editorial Column */
+  .sc-copy {
+    position: relative;
+    z-index: 2;
+  }
+  .sc-kicker-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .sc-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0e7490;
+  }
+  .sc-step-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .sc-progress-bars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    max-width: 240px;
+    margin-bottom: 22px;
+  }
+  .sc-pbar {
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(24, 24, 27, 0.11);
+    overflow: hidden;
+  }
+  .sc-pbar > span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #06b6d4, #10b981);
+    transform-origin: left center;
+  }
+
+  .sc-headline {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+  .sc-caption {
+    margin: 14px 0 0;
+    font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+    line-height: 1.55;
+    color: var(--ink-secondary);
+    max-width: 440px;
+    min-height: 3.1em;
+    transition: opacity 0.22s ease;
+  }
+  .sc-actions {
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+  .sc-primary-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(24, 24, 27, 0.16);
+    transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.16s ease;
+  }
+  .sc-primary-cta:hover {
+    background: #27272a;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(24, 24, 27, 0.22);
+  }
+  .sc-scroll-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    transition: opacity 0.25s ease;
+  }
+
+  /* Right Glassmorphic Handwritten Math Card */
+  .sc-visual {
+    position: relative;
+    perspective: 1200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .sc-card-rig {
+    width: 100%;
+    max-width: 470px;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .sc-math-card {
+    position: relative;
+    border-radius: 22px;
+    padding: 20px 22px 22px;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(250, 249, 246, 0.84)),
+      repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 31px,
+        rgba(148, 163, 184, 0.11) 31px,
+        rgba(148, 163, 184, 0.11) 32px
+      );
+    backdrop-filter: blur(22px) saturate(1.3);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+      0 26px 65px rgba(24, 24, 27, 0.11),
+      0 4px 16px rgba(6, 182, 212, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    overflow: hidden;
+  }
+
+  .sc-card-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(228, 225, 217, 0.85);
+    position: relative;
+    z-index: 3;
+  }
+  .sc-card-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+  .sc-card-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+  }
+  .sc-card-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-secondary);
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .sc-card-status.is-scan {
+    color: #0e7490;
+    border-color: rgba(6, 182, 212, 0.45);
+    background: rgba(236, 254, 255, 0.95);
+  }
+  .sc-card-status.is-err {
+    color: #be123c;
+    border-color: rgba(244, 63, 94, 0.45);
+    background: rgba(255, 241, 242, 0.95);
+  }
+  .sc-card-status.is-ok {
+    color: #047857;
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(236, 253, 245, 0.95);
+  }
+
+  .sc-lines {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sc-line {
+    position: relative;
+    border-radius: 12px;
+    padding: 12px 15px;
+    border: 1px solid transparent;
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .sc-hand {
+    font-family: 'Caveat', 'Segoe Print', cursive;
+    font-size: clamp(1.5rem, 2.7vw, 1.95rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: #1f2937;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sc-line-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+    display: block;
+  }
+
+  /* Faint AI OCR Bounding Boxes + Reticle Coords */
+  .sc-ocr {
+    position: absolute;
+    inset: -2px;
+    border-radius: 13px;
+    border: 1.5px dashed rgba(6, 182, 212, 0.68);
+    background: rgba(6, 182, 212, 0.04);
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+  }
+  .sc-ocr-coord {
+    position: absolute;
+    top: -9px;
+    right: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #0891b2;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  /* Line 2: 3D Flip Between Mistake Step and Corrected Step */
+  .sc-flip-wrap {
+    position: relative;
+    perspective: 900px;
+    min-height: 76px;
+  }
+  .sc-flip-inner {
+    position: relative;
+    width: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .sc-face {
+    border-radius: 12px;
+    padding: 12px 15px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .sc-face-front {
+    position: relative;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.35);
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .sc-face-front.is-error {
+    background: linear-gradient(135deg, rgba(255, 241, 242, 0.96), rgba(255, 251, 235, 0.94));
+    border-color: rgba(244, 63, 94, 0.55);
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.12), 0 8px 22px rgba(244, 63, 94, 0.16);
+  }
+  .sc-face-front.is-error .sc-hand {
+    color: #9f1239;
+  }
+  .sc-face-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateX(180deg);
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    background: linear-gradient(135deg, rgba(236, 253, 245, 0.98), rgba(240, 253, 250, 0.96));
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12), 0 8px 22px rgba(16, 185, 129, 0.16);
+  }
+  .sc-face-back .sc-hand {
+    color: #065f46;
+  }
+  .sc-err-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #e11d48;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
+    white-space: nowrap;
+    opacity: 0;
+    transform: scale(0.92);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .sc-err-badge.is-show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .sc-ok-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #059669;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  /* Line 3: Final Answer Morph */
+  .sc-ans-stack {
+    position: relative;
+    height: 1.9em;
+    display: flex;
+    align-items: center;
+  }
+  .sc-ans-bad, .sc-ans-good {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    will-change: opacity, transform;
+  }
+  .sc-ans-bad.is-error {
+    color: #9f1239;
+    text-decoration: line-through;
+    text-decoration-color: rgba(225, 29, 72, 0.7);
+    text-decoration-thickness: 2.5px;
+  }
+  .sc-ans-good {
+    color: #065f46;
+    opacity: 0;
+  }
+  .sc-line-ans.is-ok {
+    background: rgba(236, 253, 245, 0.88);
+    border-color: rgba(16, 185, 129, 0.42);
+  }
+  .sc-line-ans.is-err {
+    background: rgba(255, 241, 242, 0.55);
+    border-color: rgba(244, 63, 94, 0.25);
+  }
+
+  /* Cyan / Emerald Glowing Laser Sweep */
+  .sc-laser {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 4px;
+    z-index: 6;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 0%, #06b6d4 22%, #a7f3d0 50%, #10b981 78%, transparent 100%);
+    box-shadow:
+      0 0 18px 4px rgba(6, 182, 212, 0.55),
+      0 0 34px 8px rgba(16, 185, 129, 0.35);
+    will-change: transform, opacity;
+  }
+  .sc-laser::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 46px;
+    background: linear-gradient(180deg, transparent 0%, rgba(6, 182, 212, 0.14) 75%, rgba(16, 185, 129, 0.22) 100%);
+  }
+
+  /* Phase 4 Reward Row below the math card */
+  .sc-reward-row {
+    width: 100%;
+    max-width: 470px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sc-reward-row.is-show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .sc-dna-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #065f46;
+    background: rgba(236, 253, 245, 0.96);
+    border: 1px solid rgba(16, 185, 129, 0.42);
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.14);
+  }
+  .sc-launch-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: none;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, #0891b2, #059669);
+    box-shadow: 0 8px 24px rgba(6, 182, 212, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
+    transition: transform 0.16s ease, box-shadow 0.2s ease;
+  }
+  .sc-launch-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(16, 185, 129, 0.4);
+  }
+
+  /* Responsive Showcase */
+  @media (max-width: 860px) {
+    .showcase-track { height: 280vh; }
+    .showcase-stage { min-height: 0; align-items: center; }
+    .sc-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      padding: 46px 16px 18px;
+      text-align: center;
+    }
+    .sc-kicker-row, .sc-actions { justify-content: center; }
+    .sc-progress-bars { margin: 0 auto 14px; max-width: 200px; }
+    .sc-headline { font-size: clamp(1.55rem, 6.8vw, 2.2rem); }
+    .sc-caption { margin: 8px auto 0; font-size: 0.88rem; min-height: 2.8em; }
+    .sc-actions { margin-top: 14px; }
+    .sc-primary-cta { height: 42px; padding: 0 18px; font-size: 0.85rem; }
+    .sc-math-card { padding: 14px 14px 16px; border-radius: 18px; }
+    .sc-card-bar { margin-bottom: 10px; padding-bottom: 9px; }
+    .sc-lines { gap: 8px; }
+    .sc-line, .sc-face { padding: 9px 11px; }
+    .sc-flip-wrap { min-height: 62px; }
+    .sc-hand { font-size: 1.28rem; flex-wrap: wrap; }
+    .sc-err-badge, .sc-ok-tag { font-size: 0.62rem; padding: 3px 7px; }
+    .sc-skip { top: 12px; right: 12px; padding: 5px 11px; font-size: 0.72rem; }
+    .sc-reward-row { justify-content: center; gap: 8px; }
+    .sc-dna-pill { font-size: 0.7rem; padding: 6px 11px; }
+    .sc-launch-btn { height: 36px; padding: 0 15px; font-size: 0.78rem; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .step-row { opacity: 1; transform: none; animation: none; }
     .scanner { animation: none; }
     .meter-fill { transition: none; }
+    .showcase-track { height: auto; }
+    .showcase-stage { position: relative; top: 0; height: auto; min-height: 0; padding: 48px 0 36px; }
+    .sc-scroll-cue, .sc-laser, .sc-ocr { display: none !important; }
+    .sc-card-rig { transform: none !important; }
+    .sc-flip-inner { transform: rotateX(180deg) !important; }
+    .sc-ans-bad { opacity: 0 !important; }
+    .sc-ans-good { opacity: 1 !important; }
+    .sc-line-ans { background: rgba(236, 253, 245, 0.88); border-color: rgba(16, 185, 129, 0.42); }
+    .sc-reward-row { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
   }
 </style>
 </head>
@@ -1481,9 +2040,112 @@
     </div>
   </header>
 
-  <main class="container">
+  <!-- Apple-Style Scroll-Driven "How Mistake Detective Works" Showcase -->
+  <section id="showcaseTrack" class="showcase-track" aria-label="How Mistake Detective Works">
+    <div id="showcaseStage" class="showcase-stage">
+      <a href="#scannerApp" class="sc-skip" onclick="scrollToScanner(event)">Skip to Scanner &darr;</a>
+
+      <div class="sc-inner">
+        <div class="sc-copy">
+          <div class="sc-kicker-row">
+            <span class="sc-kicker">How Mistake Detective Works</span>
+            <span id="scStepCounter" class="sc-step-counter">01 / 04</span>
+          </div>
+
+          <div class="sc-progress-bars" aria-hidden="true">
+            <div class="sc-pbar"><span id="scBar0"></span></div>
+            <div class="sc-pbar"><span id="scBar1"></span></div>
+            <div class="sc-pbar"><span id="scBar2"></span></div>
+            <div class="sc-pbar"><span id="scBar3"></span></div>
+          </div>
+
+          <h1 id="scHeadline" class="sc-headline">Snap your work.<br />Keep your momentum.</h1>
+          <p id="scCaption" class="sc-caption">Start with any handwritten equation—straight from your notebook or tablet.</p>
+
+          <div class="sc-actions">
+            <a href="#scannerApp" class="sc-primary-cta" onclick="scrollToScanner(event)">
+              <span>Try Mistake Detective</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </a>
+            <span id="scScrollCue" class="sc-scroll-cue">Scroll to watch it work &darr;</span>
+          </div>
+        </div>
+
+        <div class="sc-visual">
+          <div id="scCardRig" class="sc-card-rig">
+            <div id="scMathCard" class="sc-math-card">
+              <div id="scLaser" class="sc-laser" aria-hidden="true"></div>
+
+              <div class="sc-card-bar">
+                <span class="sc-card-file">
+                  <span class="sc-card-dot" aria-hidden="true"></span>
+                  algebra_hw.jpg
+                </span>
+                <span id="scCardStatus" class="sc-card-status">Handwritten input</span>
+              </div>
+
+              <div class="sc-lines">
+                <!-- Line 1: Problem Statement -->
+                <div class="sc-line">
+                  <div class="sc-ocr" id="scOcr0" aria-hidden="true"><span class="sc-ocr-coord">OCR [24,18] 98.4%</span></div>
+                  <span class="sc-line-num">Step 1 &middot; Problem</span>
+                  <div class="sc-hand">
+                    <span>Solve: 2(x + 3) = 14</span>
+                  </div>
+                </div>
+
+                <!-- Line 2: Mistake flips smoothly into corrected step -->
+                <div class="sc-flip-wrap">
+                  <div class="sc-ocr" id="scOcr1" aria-hidden="true"><span class="sc-ocr-coord">OCR [24,96] 97.1%</span></div>
+                  <div id="scFlipInner" class="sc-flip-inner">
+                    <div id="scFaceFront" class="sc-face sc-face-front">
+                      <span class="sc-line-num">Step 2 &middot; Student Work</span>
+                      <div class="sc-hand">
+                        <span>2x + 3 = 14</span>
+                        <span id="scErrBadge" class="sc-err-badge">Distributive Error Detected</span>
+                      </div>
+                    </div>
+                    <div class="sc-face sc-face-back">
+                      <span class="sc-line-num">Step 2 &middot; Corrected</span>
+                      <div class="sc-hand">
+                        <span>2x + 6 = 14</span>
+                        <span class="sc-ok-tag">&#10003; Fixed</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Line 3: Answer morphs from 5.5 -> 4 -->
+                <div id="scLineAns" class="sc-line sc-line-ans">
+                  <div class="sc-ocr" id="scOcr2" aria-hidden="true"><span class="sc-ocr-coord">OCR [24,174] 99.0%</span></div>
+                  <span class="sc-line-num">Step 3 &middot; Final Answer</span>
+                  <div class="sc-hand sc-ans-stack">
+                    <span id="scAnsBad" class="sc-ans-bad">x = 5.5</span>
+                    <span id="scAnsGood" class="sc-ans-good">x = 4 &nbsp;&#10003;</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="scRewardRow" class="sc-reward-row">
+            <span class="sc-dna-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Mistake DNA + Twin Question Ready
+            </span>
+            <a href="#scannerApp" class="sc-launch-btn" onclick="scrollToScanner(event)">
+              <span>Launch Scanner</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="scannerApp" class="container">
     <section class="intro">
-      <h1>Pinpoint the exact step where reasoning broke.</h1>
+      <h2 class="intro-title">Pinpoint the exact step where reasoning broke.</h2>
       <p>Upload a photo of handwritten math or science work. Valid steps are verified cleanly, mistakes are tagged precisely, and hints let you solve the fix yourself first.</p>
     </section>
 
@@ -2606,6 +3268,188 @@ function show(d, recordDNA, isDemo = false) {
     document.getElementById("out").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
+
+// === Apple-Style Scroll-Driven Showcase Controller (60fps rAF, zero libraries) ===
+function scrollToScanner(event) {
+  if (event) event.preventDefault();
+  const target = document.getElementById("scannerApp");
+  if (!target) return;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+}
+
+(function initShowcaseScroll() {
+  const track = document.getElementById("showcaseTrack");
+  const stage = document.getElementById("showcaseStage");
+  if (!track || !stage) return;
+
+  const topbar = document.querySelector(".topbar");
+  const stepCounter = document.getElementById("scStepCounter");
+  const headline = document.getElementById("scHeadline");
+  const caption = document.getElementById("scCaption");
+  const scrollCue = document.getElementById("scScrollCue");
+  const cardRig = document.getElementById("scCardRig");
+  const mathCard = document.getElementById("scMathCard");
+  const laser = document.getElementById("scLaser");
+  const cardStatus = document.getElementById("scCardStatus");
+  const faceFront = document.getElementById("scFaceFront");
+  const flipInner = document.getElementById("scFlipInner");
+  const errBadge = document.getElementById("scErrBadge");
+  const lineAns = document.getElementById("scLineAns");
+  const ansBad = document.getElementById("scAnsBad");
+  const ansGood = document.getElementById("scAnsGood");
+  const rewardRow = document.getElementById("scRewardRow");
+  const ocrBoxes = [
+    document.getElementById("scOcr0"),
+    document.getElementById("scOcr1"),
+    document.getElementById("scOcr2")
+  ];
+  const bars = [
+    document.getElementById("scBar0"),
+    document.getElementById("scBar1"),
+    document.getElementById("scBar2"),
+    document.getElementById("scBar3")
+  ];
+
+  const PHASES = [
+    {
+      label: "01 / 04",
+      title: "Snap your work.<br />Keep your momentum.",
+      caption: "Start with any handwritten equation—straight from your notebook or tablet.",
+      status: "Handwritten input",
+      statusClass: "sc-card-status"
+    },
+    {
+      label: "02 / 04",
+      title: "Every step,<br />optically mapped.",
+      caption: "A precision scanner reads each line in order with bounding boxes and OCR confidence.",
+      status: "Scanning steps...",
+      statusClass: "sc-card-status is-scan"
+    },
+    {
+      label: "03 / 04",
+      title: "Catch the exact trap.<br />Not just the answer.",
+      caption: "Mistake Detective highlights the single line that broke and names the exact concept.",
+      status: "Mistake found",
+      statusClass: "sc-card-status is-err"
+    },
+    {
+      label: "04 / 04",
+      title: "Fix it once.<br />Master it for good.",
+      caption: "See the corrected path, practice a Twin Question, and log patterns in Mistake DNA.",
+      status: "Corrected · Ready",
+      statusClass: "sc-card-status is-ok"
+    }
+  ];
+
+  let activePhase = -1;
+  let ticking = false;
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  function setPhaseCopy(phaseIdx) {
+    if (phaseIdx === activePhase) return;
+    activePhase = phaseIdx;
+    const data = PHASES[phaseIdx];
+    stepCounter.textContent = data.label;
+    headline.innerHTML = data.title;
+    caption.textContent = data.caption;
+    cardStatus.textContent = data.status;
+    cardStatus.className = data.statusClass;
+    track.setAttribute("data-phase", String(phaseIdx));
+  }
+
+  function applyProgress(p) {
+    // 1. Update segmented phase progress bars
+    bars.forEach((bar, i) => {
+      const seg = clamp01((p - i * 0.25) / 0.25);
+      bar.style.width = `${(seg * 100).toFixed(1)}%`;
+    });
+
+    // 2. Determine active narrative phase
+    const phaseIdx = p < 0.25 ? 0 : p < 0.5 ? 1 : p < 0.75 ? 2 : 3;
+    setPhaseCopy(phaseIdx);
+
+    // 3. Scroll cue fades once user starts scrolling
+    scrollCue.style.opacity = String(clamp01(1 - p / 0.14));
+
+    // 4. Subtle 3D parallax depth on the glassmorphic math card
+    const entry = easeOut(clamp01(p / 0.28));
+    const rx = (5.5 * (1 - entry) + Math.sin(p * Math.PI) * -1.4).toFixed(2);
+    const ry = (-5.5 * (1 - entry) + (p - 0.5) * 2.2).toFixed(2);
+    const ty = ((1 - entry) * 18 - (p > 0.75 ? ((p - 0.75) / 0.25) * 6 : 0)).toFixed(2);
+    const sc = (0.965 + entry * 0.035).toFixed(3);
+    cardRig.style.transform = `translate3d(0, ${ty}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
+
+    // 5. Phase 2 (0.25 - 0.50): Cyan/emerald laser sweep + OCR bounding boxes
+    const scanT = clamp01((p - 0.22) / 0.30);
+    const cardH = Math.max(220, mathCard.offsetHeight);
+    const laserActive = p >= 0.22 && p <= 0.54;
+    if (laserActive) {
+      const fadeIn = clamp01((p - 0.22) / 0.05);
+      const fadeOut = clamp01((0.54 - p) / 0.06);
+      laser.style.opacity = String(Math.min(fadeIn, fadeOut));
+      laser.style.transform = `translate3d(0, ${(scanT * (cardH - 4)).toFixed(1)}px, 0)`;
+    } else {
+      laser.style.opacity = "0";
+    }
+
+    const ocrThresholds = [0.27, 0.35, 0.43];
+    const ocrFadeOut = p > 0.52 ? clamp01(1 - (p - 0.52) / 0.14) : 1;
+    ocrBoxes.forEach((box, idx) => {
+      const show = clamp01((p - ocrThresholds[idx]) / 0.06);
+      box.style.opacity = (show * ocrFadeOut).toFixed(3);
+    });
+
+    // 6. Phase 3 (0.50 - 0.75): Highlight exact mistake step in red/amber + callout badge
+    const isErrOn = p >= 0.50 && p < 0.78;
+    faceFront.classList.toggle("is-error", isErrOn || p >= 0.78);
+    errBadge.classList.toggle("is-show", isErrOn);
+
+    // 7. Phase 4 (0.75 - 1.00): 3D flip mistake step -> corrected green step
+    const flipT = easeInOut(clamp01((p - 0.72) / 0.16));
+    flipInner.style.transform = `rotateX(${(flipT * 180).toFixed(2)}deg)`;
+
+    // 8. Final Answer morphs cleanly from x = 5.5 -> x = 4
+    const fixT = easeInOut(clamp01((p - 0.76) / 0.14));
+    ansBad.classList.toggle("is-error", p >= 0.52);
+    ansBad.style.opacity = (1 - fixT).toFixed(3);
+    ansBad.style.transform = `translate3d(0, calc(-50% - ${(fixT * 10).toFixed(1)}px), 0)`;
+    ansGood.style.opacity = fixT.toFixed(3);
+    ansGood.style.transform = `translate3d(0, calc(-50% + ${((1 - fixT) * 10).toFixed(1)}px), 0)`;
+    lineAns.classList.toggle("is-err", p >= 0.52 && p < 0.78);
+    lineAns.classList.toggle("is-ok", p >= 0.78);
+
+    // 9. Reward pill + Launch Scanner CTA reveal
+    rewardRow.classList.toggle("is-show", p >= 0.76);
+  }
+
+  function updateFromScroll() {
+    ticking = false;
+    const stickyTop = topbar ? topbar.offsetHeight : 60;
+    const rect = track.getBoundingClientRect();
+    const maxScroll = Math.max(1, track.offsetHeight - stage.offsetHeight);
+    const p = clamp01((stickyTop - rect.top) / maxScroll);
+    applyProgress(p);
+  }
+
+  function requestUpdate() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(updateFromScroll);
+  }
+
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion) {
+    applyProgress(1);
+    return;
+  }
+
+  window.addEventListener("scroll", requestUpdate, { passive: true });
+  window.addEventListener("resize", requestUpdate, { passive: true });
+  updateFromScroll();
+})();
 </script>
 </body>
 </html>
