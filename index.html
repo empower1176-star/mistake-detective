@@ -231,6 +231,45 @@
     color: var(--bad-text);
   }
   .credits-badge.is-empty .badge-dot { background: var(--bad-solid); }
+  .credits-badge.is-pro {
+    border-color: #99f6e4;
+    background: rgba(240, 253, 250, 0.95);
+    color: #0f766e;
+  }
+  .credits-badge.is-pro .badge-dot { background: #0d9488; }
+
+  .lock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.4;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+  .lock-pill:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .lock-pill.is-free {
+    border-color: var(--hint-border);
+    background: var(--hint-bg);
+    color: var(--hint-text);
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 0.68rem;
+  }
+  .lock-pill.is-hidden { display: none; }
 
   .field { margin-bottom: 16px; }
   .field-label {
@@ -1180,6 +1219,107 @@
   #modalMsg.is-ok { color: var(--ok-text); }
   #modalMsg.is-err { color: var(--bad-text); }
 
+  /* Twin Question Practice Section */
+  .twin-section {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .twin-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .twin-copy h3 {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .twin-copy p {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+  }
+  .btn-twin {
+    height: 38px;
+    padding: 0 13px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.82rem;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+  }
+  .btn-twin:hover { background: var(--surface-muted); border-color: var(--ink); }
+  .btn-twin:disabled { opacity: 0.6; cursor: wait; }
+  .twin-card {
+    display: none;
+    margin-top: 14px;
+    padding: 15px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    animation: slideIn 0.28s ease forwards;
+  }
+  .twin-card.is-open { display: block; }
+  .twin-card-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .twin-card .math { margin: 0 0 10px; }
+
+  /* Pro Access Code Section in Modal */
+  .pro-code-box {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .pro-code-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .pro-code-row input { flex: 1; min-width: 0; }
+  .btn-redeem {
+    height: 40px;
+    padding: 0 14px;
+    flex-shrink: 0;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.82rem;
+    box-shadow: var(--shadow-btn);
+    white-space: nowrap;
+  }
+  .btn-redeem:hover { background: var(--accent-hover); }
+  .btn-redeem:disabled { opacity: 0.6; cursor: wait; }
+  .pro-code-foot {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 18px;
+  }
+  #proCodeMsg {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+  #proCodeMsg.is-ok { color: var(--ok-text); }
+  #proCodeMsg.is-err { color: var(--bad-text); }
+  #removeProCodeBtn {
+    display: none;
+    white-space: nowrap;
+  }
+
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   @keyframes modalPop {
     from { opacity: 0; transform: translateY(10px) scale(0.98); }
@@ -1288,10 +1428,16 @@
         </div>
 
         <div class="field">
-          <label class="field-label" for="mode">Reasoning Engine</label>
-          <select id="mode">
+          <div class="field-label">
+            <label for="mode" style="cursor:pointer;">Reasoning Engine</label>
+            <button type="button" id="modeLockBadge" class="lock-pill" onclick="openPaywall('byok')" title="Deep Reasoning requires BYOK or PRO">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>PRO / BYOK</span>
+            </button>
+          </div>
+          <select id="mode" onchange="handleModeChange()">
             <option value="standard">Standard — Fast (Grades 1–9)</option>
-            <option value="deep">Deep Reasoning — Grades 10–12 &amp; Olympiad</option>
+            <option value="deep" id="deepModeOpt">Deep Reasoning — Grades 10–12 &amp; Olympiad (PRO / BYOK)</option>
           </select>
         </div>
 
@@ -1394,6 +1540,20 @@
             <h3 class="section-heading">Step-by-step review</h3>
             <div id="steps"></div>
 
+            <div class="twin-section">
+              <div class="twin-head">
+                <div class="twin-copy">
+                  <h3>Practice a Twin Question</h3>
+                  <p>Test yourself with a similar problem targeting the same concept.</p>
+                </div>
+                <button type="button" id="twinBtn" class="btn-twin" onclick="generateTwinQuestion()">
+                  <span>Twin Question</span>
+                  <span id="twinBadge" class="lock-pill is-free">1 Free Left</span>
+                </button>
+              </div>
+              <div id="twinCard" class="twin-card" aria-live="polite"></div>
+            </div>
+
             <div class="tutorials-section">
               <h3 class="section-heading">Recommended YouTube Tutorials</h3>
               <div id="yt" class="yt-grid"></div>
@@ -1460,6 +1620,21 @@
           </div>
         </div>
         <div class="pay-note">Secure checkout placeholder — ready for Razorpay / UPI or Stripe integration.</div>
+
+        <div class="pro-code-box">
+          <label class="field-label" for="proCodeInput">
+            <span>Have a Pro Access Code?</span>
+            <span class="field-hint">Verified server-side</span>
+          </label>
+          <div class="pro-code-row">
+            <input type="password" id="proCodeInput" class="key-input" placeholder="Enter access code" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter') redeemProCode()" />
+            <button type="button" id="redeemCodeBtn" class="btn-redeem" onclick="redeemProCode()">Redeem Code</button>
+          </div>
+          <div class="pro-code-foot">
+            <span id="proCodeMsg" aria-live="polite"></span>
+            <button type="button" id="removeProCodeBtn" class="btn-text" onclick="removeProCode()">Remove Pro Code</button>
+          </div>
+        </div>
       </div>
 
       <!-- Tab 2: Bring Your Own Key -->
@@ -1495,16 +1670,34 @@
 
 <script>
 // === CONFIGURATION (Swap these values before launching to production) ===
-const BACKEND_PROXY_URL = "https://mistake-detective-api.empower1176.workers.dev/analyze";
+const BACKEND_PROXY_URL_BASE = "https://mistake-detective-api.empower1176.workers.dev";
+const BACKEND_PROXY_URL = `${BACKEND_PROXY_URL_BASE}/analyze`;
 const FREE_TIER_DEFAULT_CREDITS = 5; // Preview default — swap with Supabase / Cloudflare Worker balance in production
+const FREE_TWIN_LIMIT = 1; // Preview default — swap with Supabase / D1 per-account Twin counter in production
 const CREDITS_STORAGE_KEY = "md_free_credits";
+const TWIN_USED_STORAGE_KEY = "md_twin_used";
 const API_KEY_STORAGE_KEY = "md_api_key";
+const PRO_CODE_STORAGE_KEY = "md_pro_code";
+
+// === FUTURE AUTH HOOK (Google Sign-In / Supabase Auth) ===
+// Plug in your Supabase Auth session here so credits & Twin Question limits
+// tie to a verified Gmail/Google account instead of client-side localStorage.
+function getCurrentUserId() {
+  // Example: return supabaseClient?.auth?.getSession()?.user?.id || null;
+  return null;
+}
 
 let imgData = "", imgType = "image/jpeg";
+let lastDiagnosis = null;
+let isDemoReport = false;
+
 const keyInput = document.getElementById("key");
 const modalKeyInput = document.getElementById("modalKey");
+const modeSelect = document.getElementById("mode");
+const proCodeInput = document.getElementById("proCodeInput");
 const msgEl = document.getElementById("msg");
 const modalMsgEl = document.getElementById("modalMsg");
+const proCodeMsgEl = document.getElementById("proCodeMsg");
 
 // Hydrate BYOK API key & keep card + modal inputs synchronized
 const initialKey = localStorage.getItem(API_KEY_STORAGE_KEY) || "";
@@ -1515,7 +1708,7 @@ keyInput.addEventListener("input", () => {
   if (val) localStorage.setItem(API_KEY_STORAGE_KEY, val);
   else localStorage.removeItem(API_KEY_STORAGE_KEY);
   modalKeyInput.value = keyInput.value;
-  renderCreditsBadge();
+  syncFeatureLocks();
 });
 
 function setStatus(text, tone = "") {
@@ -1526,8 +1719,27 @@ function setModalStatus(text, tone = "") {
   modalMsgEl.textContent = text;
   modalMsgEl.className = tone ? `is-${tone}` : "";
 }
+function setProCodeStatus(text, tone = "") {
+  proCodeMsgEl.textContent = text;
+  proCodeMsgEl.className = tone ? `is-${tone}` : "";
+}
 
-// Client-side preview credit counter (replace with server-side balance check from Supabase / Cloudflare Worker)
+function getByokKey() {
+  return keyInput.value.trim();
+}
+function getProCode() {
+  return (localStorage.getItem(PRO_CODE_STORAGE_KEY) || "").trim();
+}
+function getTier() {
+  if (getByokKey()) return "byok";
+  if (getProCode()) return "pro";
+  return "free";
+}
+function hasUnlockedFeatures() {
+  return getTier() !== "free";
+}
+
+// Client-side preview credit counter (replace with server-side balance tied to getCurrentUserId())
 function getCredits() {
   const raw = localStorage.getItem(CREDITS_STORAGE_KEY);
   if (raw === null) {
@@ -1540,30 +1752,93 @@ function getCredits() {
 function setCredits(count) {
   const safe = Math.max(0, Number.parseInt(count, 10) || 0);
   localStorage.setItem(CREDITS_STORAGE_KEY, String(safe));
-  renderCreditsBadge();
+  syncFeatureLocks();
   return safe;
 }
-function renderCreditsBadge() {
+
+// Client-side preview Twin Question counter (replace with Supabase / D1 tied to getCurrentUserId())
+function getTwinUsed() {
+  const raw = localStorage.getItem(TWIN_USED_STORAGE_KEY);
+  const n = Number.parseInt(raw || "0", 10);
+  return Number.isFinite(n) && n >= 0 ? n : 0;
+}
+function incrementTwinUsed() {
+  const next = getTwinUsed() + 1;
+  localStorage.setItem(TWIN_USED_STORAGE_KEY, String(next));
+  syncFeatureLocks();
+  return next;
+}
+
+const LOCK_ICON_SVG = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+
+function syncFeatureLocks() {
+  const tier = getTier();
+  const unlocked = tier !== "free";
+
+  // Top credits / tier badge
   const badge = document.getElementById("creditsBadge");
   const text = document.getElementById("creditsBadgeText");
-  const hasKey = Boolean(keyInput.value.trim());
-  if (hasKey) {
+  if (tier === "byok") {
     badge.className = "credits-badge is-byok";
     text.textContent = "BYOK Mode — Unlimited";
-    return;
-  }
-  const credits = getCredits();
-  if (credits <= 0) {
-    badge.className = "credits-badge is-empty";
-    text.textContent = "0 Free Scans · Upgrade";
+  } else if (tier === "pro") {
+    badge.className = "credits-badge is-pro";
+    text.textContent = "PRO Mode — Unlimited";
   } else {
-    badge.className = "credits-badge";
-    text.textContent = `${credits} Free ${credits === 1 ? "Scan" : "Scans"} Left`;
+    const credits = getCredits();
+    if (credits <= 0) {
+      badge.className = "credits-badge is-empty";
+      text.textContent = "0 Free Scans · Upgrade";
+    } else {
+      badge.className = "credits-badge";
+      text.textContent = `${credits} Free ${credits === 1 ? "Scan" : "Scans"} Left`;
+    }
+  }
+
+  // Deep Reasoning Mode lock
+  const modeLockBadge = document.getElementById("modeLockBadge");
+  const deepModeOpt = document.getElementById("deepModeOpt");
+  if (unlocked) {
+    modeLockBadge.classList.add("is-hidden");
+    deepModeOpt.textContent = "Deep Reasoning — Grades 10–12 & Olympiad";
+  } else {
+    modeLockBadge.classList.remove("is-hidden");
+    deepModeOpt.textContent = "Deep Reasoning — Grades 10–12 & Olympiad (PRO / BYOK)";
+    if (modeSelect.value === "deep") modeSelect.value = "standard";
+  }
+
+  // Twin Question badge
+  const twinBadge = document.getElementById("twinBadge");
+  if (unlocked) {
+    twinBadge.className = "lock-pill is-hidden";
+    twinBadge.innerHTML = "";
+  } else {
+    const left = Math.max(0, FREE_TWIN_LIMIT - getTwinUsed());
+    if (left > 0) {
+      twinBadge.className = "lock-pill is-free";
+      twinBadge.textContent = `${left} Free Left`;
+    } else {
+      twinBadge.className = "lock-pill";
+      twinBadge.innerHTML = `${LOCK_ICON_SVG}<span>PRO / BYOK</span>`;
+    }
+  }
+
+  // Show "Remove Pro Code" button whenever a Pro code is stored
+  const removeBtn = document.getElementById("removeProCodeBtn");
+  removeBtn.style.display = getProCode() ? "inline-flex" : "none";
+}
+function renderCreditsBadge() { syncFeatureLocks(); }
+syncFeatureLocks();
+
+function handleModeChange() {
+  if (!hasUnlockedFeatures() && modeSelect.value === "deep") {
+    modeSelect.value = "standard";
+    openPaywall("byok");
+    setModalStatus("Deep Reasoning Mode requires your own API key or a Pro Access Code.");
   }
 }
-renderCreditsBadge();
 
-// Smart Paywall / BYOK Modal Controls
+// Smart Paywall / BYOK / Pro Code Modal Controls
 function openPaywall(defaultTab, outOfCredits = false) {
   const modal = document.getElementById("paywallModal");
   const kicker = document.getElementById("paywallKicker");
@@ -1571,20 +1846,22 @@ function openPaywall(defaultTab, outOfCredits = false) {
   const sub = document.getElementById("paywallSub");
   modalKeyInput.value = keyInput.value;
   setModalStatus("");
+  setProCodeStatus(getProCode() ? "Pro access code active on this browser." : "", getProCode() ? "ok" : "");
+  document.getElementById("removeProCodeBtn").style.display = getProCode() ? "inline-flex" : "none";
 
   if (outOfCredits) {
     kicker.textContent = "Free Scans Used Up";
     kicker.className = "modal-kicker";
     title.textContent = "You've reached 0 free scans";
-    sub.textContent = "Upgrade to keep using hosted scans or add your own Gemini API key for free unlimited use.";
+    sub.textContent = "Upgrade, redeem a Pro code, or add your own Gemini API key for free unlimited use.";
   } else {
     kicker.textContent = "Credits & Plans";
     kicker.className = "modal-kicker is-info";
     title.textContent = "Keep diagnosing without limits";
-    sub.textContent = "Upgrade for instant hosted scans or plug in your own free Gemini API key forever.";
+    sub.textContent = "Upgrade for hosted scans, redeem a Pro code, or plug in your own free Gemini API key forever.";
   }
 
-  const targetTab = defaultTab || (keyInput.value.trim() ? "byok" : "upgrade");
+  const targetTab = defaultTab || (getByokKey() ? "byok" : "upgrade");
   switchPaywallTab(targetTab);
   modal.classList.add("is-open");
 }
@@ -1608,6 +1885,48 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") closePaywall();
 });
 
+// Private Pro / VIP Access Code Verification (verified exclusively on the Worker)
+async function redeemProCode() {
+  const code = proCodeInput.value.trim();
+  const btn = document.getElementById("redeemCodeBtn");
+  if (!code) return setProCodeStatus("Please enter an access code.", "err");
+
+  btn.disabled = true;
+  btn.textContent = "Checking...";
+  setProCodeStatus("Verifying code...");
+
+  try {
+    const res = await fetch(`${BACKEND_PROXY_URL_BASE}/verify-code`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.valid === true) {
+      localStorage.setItem(PRO_CODE_STORAGE_KEY, code);
+      proCodeInput.value = "";
+      syncFeatureLocks();
+      setProCodeStatus("Pro access unlocked! Unlimited scans & Deep Reasoning enabled.", "ok");
+      setStatus("PRO Mode unlocked — Deep Reasoning & Twin Questions enabled.", "ok");
+    } else {
+      setProCodeStatus(data.error || "Invalid code", "err");
+    }
+  } catch (err) {
+    setProCodeStatus("Could not verify code: " + (err?.message || "Network error."), "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Redeem Code";
+  }
+}
+
+function removeProCode() {
+  localStorage.removeItem(PRO_CODE_STORAGE_KEY);
+  proCodeInput.value = "";
+  syncFeatureLocks();
+  setProCodeStatus("Pro access code removed.");
+  setStatus(getByokKey() ? "Pro code removed. Still using BYOK Mode." : "Pro code removed. Back on Free Tier.");
+}
+
 // Placeholder checkout handler — plug in Razorpay / UPI or Stripe Checkout here
 function openCheckout(planId = "pro_pack_50") {
   const label = planId === "monthly_unlimited" ? "Student Pro (₹199 / month)" : "Pro Pack (₹99 / 50 scans)";
@@ -1619,7 +1938,7 @@ function saveModalKey() {
   if (!val) return setModalStatus("Paste your Gemini API key first.", "err");
   localStorage.setItem(API_KEY_STORAGE_KEY, val);
   keyInput.value = val;
-  renderCreditsBadge();
+  syncFeatureLocks();
   setStatus("BYOK key saved — unlimited mode active.", "ok");
   closePaywall();
 }
@@ -1641,9 +1960,14 @@ function clearKey(fromModal = false) {
   localStorage.removeItem(API_KEY_STORAGE_KEY);
   keyInput.value = "";
   modalKeyInput.value = "";
-  renderCreditsBadge();
+  syncFeatureLocks();
   setStatus("Saved API key cleared.");
-  if (fromModal) setModalStatus("Saved API key cleared. Back on free credit tier.", "ok");
+  if (fromModal) {
+    setModalStatus(
+      getProCode() ? "API key cleared. Still unlocked via Pro code." : "Saved API key cleared. Back on free credit tier.",
+      "ok"
+    );
+  }
 }
 
 function getDNA() {
@@ -1707,37 +2031,46 @@ function loadImageFile(f) {
 }
 
 async function runAI() {
-  const userKey = keyInput.value.trim();
-  const mode = document.getElementById("mode").value;
+  const userKey = getByokKey();
+  const proCode = getProCode();
+  const unlocked = Boolean(userKey || proCode);
+  const requestedMode = modeSelect.value;
+  const effectiveMode = unlocked ? requestedMode : "standard";
   const box = document.getElementById("previewBox");
 
-  // Trigger Smart Paywall when free credits hit 0 and no BYOK key is saved
-  if (!userKey && getCredits() <= 0) {
+  // Force Standard Mode visually when on Free Tier
+  if (!unlocked && requestedMode === "deep") {
+    modeSelect.value = "standard";
+    openPaywall("byok");
+    return setStatus("Deep Reasoning Mode requires BYOK or a Pro Access Code.", "err");
+  }
+
+  // Trigger Smart Paywall when free credits hit 0 and neither BYOK nor Pro code is active
+  if (!unlocked && getCredits() <= 0) {
     openPaywall("upgrade", true);
-    return setStatus("No free scans left. Upgrade or enter your own API key.", "err");
+    return setStatus("No free scans left. Upgrade, redeem a Pro code, or enter your own API key.", "err");
   }
   if (!imgData) return setStatus("Upload a photo of your solution first.", "err");
 
-  const model = mode === "deep" ? "gemini-3.5-flash" : "gemini-3.5-flash-lite";
-  const boost = mode === "deep"
+  const model = effectiveMode === "deep" ? "gemini-3.5-flash" : "gemini-3.5-flash-lite";
+  const boost = effectiveMode === "deep"
     ? "DEEP REASONING MODE: Solve the problem independently from scratch first. Verify every intermediate ratio, percentage change, unit conversion, and sign flip before judging any student step. "
     : "";
   const prompt = `${boost}Analyze the handwritten/typed problem and solution in this image carefully. Mark each step "correct" or "incorrect". For incorrect steps, provide: (1) a short "error_type" (e.g. "Sign Error", "Unit Conversion", "Formula Recall", "Calculation"), (2) a subtle "hint" without giving away the answer, and (3) a clear "feedback" explaining what went wrong and what to do instead. Suggest 2 YouTube search queries. Return ONLY valid JSON: {"problem_detected":"string","steps":[{"step_number":1,"student_text":"string","status":"correct","error_type":"","hint":"","feedback":"string"}],"youtube_topics":[{"title":"string","search_query":"string"}]}`;
 
-  // Route 1: Free Credits -> Hosted Cloudflare Worker proxy (deduct 1 credit on success)
   if (!userKey && BACKEND_PROXY_URL.includes("your-worker.workers.dev")) {
     return setStatus("Hosted free-tier backend isn't configured yet. Try the Instant Demo or enter your own API key for unlimited BYOK scans.", "err");
   }
 
   box.classList.add("scanning");
-  setStatus(mode === "deep"
+  setStatus(effectiveMode === "deep"
     ? "Solving independently & verifying every step..."
     : "Scanning your handwritten steps...");
 
   try {
     let parsed;
     if (userKey) {
-      // Route 2: BYOK -> Direct browser call to Gemini (zero credits deducted)
+      // BYOK -> Direct browser call to Gemini (zero backend credits used)
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(userKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1750,29 +2083,122 @@ async function runAI() {
       if (data.error) throw new Error(data.error.message);
       const txt = data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "");
       parsed = JSON.parse(txt);
-      show(parsed, true);
+      show(parsed, true, false);
       setStatus("Diagnosis complete (BYOK — no credits used).", "ok");
     } else {
-      // Route 1: Free Tier -> Backend Proxy Worker
+      // Free Tier or PRO -> Backend Cloudflare Worker proxy
+      const headers = { "Content-Type": "application/json" };
+      if (proCode) headers["X-Pro-Code"] = proCode;
       const res = await fetch(BACKEND_PROXY_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, model, prompt, imageData: imgData, mimeType: imgType })
+        headers,
+        body: JSON.stringify({ mode: effectiveMode, model, prompt, imageData: imgData, mimeType: imgType })
       });
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error?.message || data.error || "Backend scan failed.");
       parsed = data.result || JSON.parse(
         data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "")
       );
-      show(parsed, true);
-      const nextCredits = typeof data.remainingCredits === "number" ? data.remainingCredits : getCredits() - 1;
-      setCredits(nextCredits);
-      setStatus(`Diagnosis complete (${nextCredits} free ${nextCredits === 1 ? "scan" : "scans"} left).`, "ok");
+      show(parsed, true, false);
+      if (proCode && data.tier === "pro") {
+        setStatus("Diagnosis complete (PRO — unlimited).", "ok");
+      } else {
+        const nextCredits = typeof data.remainingCredits === "number" ? data.remainingCredits : getCredits() - 1;
+        setCredits(nextCredits);
+        setStatus(`Diagnosis complete (${nextCredits} free ${nextCredits === 1 ? "scan" : "scans"} left).`, "ok");
+      }
     }
   } catch (err) {
     setStatus("Error: " + err.message, "err");
   } finally {
     box.classList.remove("scanning");
+  }
+}
+
+function renderTwinCard(twin) {
+  const card = document.getElementById("twinCard");
+  card.innerHTML = `
+    <div class="twin-card-label">Twin Practice Problem</div>
+    <div class="math">${esc(twin.problem)}</div>
+    <div class="step-actions">
+      <button type="button" class="btn-toggle btn-hint" aria-expanded="false" aria-controls="twinHintBox" onclick="toggleBox('twinHintBox', this, 'Show Hint', 'Hide Hint')">Show Hint</button>
+      <button type="button" class="btn-toggle btn-fix" aria-expanded="false" aria-controls="twinAnsBox" onclick="toggleBox('twinAnsBox', this, 'Show Answer', 'Hide Answer')">Show Answer</button>
+    </div>
+    <div id="twinHintBox" class="reveal-box is-hint"><strong>Hint:</strong>${esc(twin.hint)}</div>
+    <div id="twinAnsBox" class="reveal-box is-fix"><strong>Answer:</strong>${esc(twin.answer)}</div>
+  `;
+  card.classList.add("is-open");
+}
+
+async function generateTwinQuestion() {
+  if (!lastDiagnosis) return setStatus("Run a diagnosis or Instant Demo first.", "err");
+
+  // Demo Twin Question is 100% free and never deducts credits or Twin count
+  if (isDemoReport) {
+    renderTwinCard({
+      problem: "Solve for y: 3y − 4 = 11",
+      hint: "Undo −4 first by adding 4 to both sides before dividing by 3.",
+      answer: "3y = 15 → y = 5."
+    });
+    return;
+  }
+
+  const userKey = getByokKey();
+  const proCode = getProCode();
+  const unlocked = Boolean(userKey || proCode);
+
+  if (!unlocked && getTwinUsed() >= FREE_TWIN_LIMIT) {
+    openPaywall("byok");
+    setModalStatus("You've used your 1 free Twin Question. Add your own API key or redeem a Pro code for unlimited practice.");
+    return;
+  }
+
+  const btn = document.getElementById("twinBtn");
+  btn.disabled = true;
+
+  const wrongStep = (lastDiagnosis.steps || []).find(s => s.status !== "correct");
+  const focusNote = wrongStep
+    ? `Target this mistake type: ${wrongStep.error_type || "concept error"}.`
+    : "Match the same difficulty level.";
+  const prompt = `Create 1 brand-new practice twin problem similar to "${lastDiagnosis.problem_detected}". ${focusNote} Return ONLY valid JSON: {"problem":"string","hint":"string","answer":"string"}`;
+  const model = unlocked && modeSelect.value === "deep" ? "gemini-3.5-flash" : "gemini-3.5-flash-lite";
+
+  try {
+    let twin;
+    if (userKey) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(userKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      const txt = data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "");
+      twin = JSON.parse(txt);
+    } else {
+      const headers = { "Content-Type": "application/json" };
+      if (proCode) headers["X-Pro-Code"] = proCode;
+      const res = await fetch(BACKEND_PROXY_URL, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ task: "twin", mode: unlocked ? modeSelect.value : "standard", model, prompt })
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error?.message || data.error || "Could not generate Twin Question.");
+      twin = data.result || JSON.parse(
+        data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "")
+      );
+      if (!proCode || data.tier !== "pro") incrementTwinUsed();
+    }
+    renderTwinCard(twin);
+    setStatus("Twin Question ready!", "ok");
+  } catch (err) {
+    setStatus("Error: " + err.message, "err");
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -1789,7 +2215,7 @@ function runDemo() {
       { title: "Solving Two-Step Linear Equations", search_query: "solving two step equations algebra" },
       { title: "Fixing Sign Mistakes in Algebra", search_query: "sign mistakes linear equations algebra" }
     ]
-  }, false);
+  }, false, true);
 }
 
 function toggleBox(id, btn, showLabel, hideLabel) {
@@ -1802,7 +2228,13 @@ function toggleBox(id, btn, showLabel, hideLabel) {
   }
 }
 
-function show(d, recordDNA) {
+function show(d, recordDNA, isDemo = false) {
+  lastDiagnosis = d;
+  isDemoReport = Boolean(isDemo);
+  const twinCard = document.getElementById("twinCard");
+  twinCard.classList.remove("is-open");
+  twinCard.innerHTML = "";
+
   const steps = d.steps || [];
   if (recordDNA) saveDNA(steps);
   const okCount = steps.filter(s => s.status === "correct").length;
