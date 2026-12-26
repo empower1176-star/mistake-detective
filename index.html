@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -270,6 +271,92 @@
     font-size: 0.68rem;
   }
   .lock-pill.is-hidden { display: none; }
+
+  /* Google Account & IP Verification Box */
+  .verify-box {
+    margin-bottom: 16px;
+    padding: 11px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+  }
+  .verify-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 9px;
+  }
+  .verify-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+  .verify-status .verify-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #a8a29e;
+  }
+  .verify-status.is-verified { color: var(--ok-text); }
+  .verify-status.is-verified .verify-dot { background: var(--ok-solid); }
+  .verify-status.is-error { color: var(--bad-text); }
+  .verify-status.is-error .verify-dot { background: var(--bad-solid); }
+  .verify-email {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 175px;
+  }
+  .ip-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .ip-chip.is-ok {
+    border-color: var(--ok-border);
+    background: var(--ok-bg);
+    color: var(--ok-text);
+  }
+  .verify-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-google-sm {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+  }
+  .btn-google-sm:hover { background: #f8f7f4; border-color: #a8a29e; }
+  .btn-google-sm svg { flex-shrink: 0; }
+  #googleBtnMount { display: none; width: 100%; min-height: 36px; }
+  #googleBtnMount.is-active { display: flex; justify-content: center; }
+  #googleSignOutBtn { display: none; height: 36px; padding: 0 10px; font-size: 0.78rem; }
 
   .field { margin-bottom: 16px; }
   .field-label {
@@ -1411,6 +1498,29 @@
           </button>
         </div>
 
+        <div class="verify-box" aria-label="Account and IP verification">
+          <div class="verify-top">
+            <span id="googleStatus" class="verify-status" aria-live="polite">
+              <span class="verify-dot" aria-hidden="true"></span>
+              <span id="googleStatusText" class="verify-email">Google not verified</span>
+            </span>
+            <span id="ipBadge" class="ip-chip" title="Server-side IP check status">IP check pending</span>
+          </div>
+          <div class="verify-actions">
+            <button type="button" id="googleSignInBtn" class="btn-google-sm" onclick="startGoogleVerify()">
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+              </svg>
+              <span>Verify with Google</span>
+            </button>
+            <div id="googleBtnMount"></div>
+            <button type="button" id="googleSignOutBtn" class="btn-ghost" onclick="signOutGoogle()">Sign out</button>
+          </div>
+        </div>
+
         <div class="field">
           <label class="field-label" for="key">
             <span>Gemini API Key</span>
@@ -1672,24 +1782,31 @@
 // === CONFIGURATION (Swap these values before launching to production) ===
 const BACKEND_PROXY_URL_BASE = "https://mistake-detective-api.empower1176.workers.dev";
 const BACKEND_PROXY_URL = `${BACKEND_PROXY_URL_BASE}/analyze`;
-const FREE_TIER_DEFAULT_CREDITS = 5; // Preview default — swap with Supabase / Cloudflare Worker balance in production
-const FREE_TWIN_LIMIT = 1; // Preview default — swap with Supabase / D1 per-account Twin counter in production
+const GOOGLE_CLIENT_ID = "PASTE_YOUR_CLIENT_ID_HERE.apps.googleusercontent.com";
+const FREE_TIER_DEFAULT_CREDITS = 5; // Preview default — server overrides this once Google verified
+const FREE_TWIN_LIMIT = 1; // Preview default — server overrides this once Google verified
 const CREDITS_STORAGE_KEY = "md_free_credits";
 const TWIN_USED_STORAGE_KEY = "md_twin_used";
 const API_KEY_STORAGE_KEY = "md_api_key";
 const PRO_CODE_STORAGE_KEY = "md_pro_code";
+const GOOGLE_TOKEN_STORAGE_KEY = "md_google_id_token";
+const GOOGLE_USER_STORAGE_KEY = "md_google_user";
 
-// === FUTURE AUTH HOOK (Google Sign-In / Supabase Auth) ===
-// Plug in your Supabase Auth session here so credits & Twin Question limits
-// tie to a verified Gmail/Google account instead of client-side localStorage.
+let googleIdToken = localStorage.getItem(GOOGLE_TOKEN_STORAGE_KEY) || "";
+let verifiedGoogleUser = (() => {
+  try { return JSON.parse(localStorage.getItem(GOOGLE_USER_STORAGE_KEY) || "null"); }
+  catch { return null; }
+})();
+
+// Returns verified Google account ID (sub) once signed in & verified by the Worker
 function getCurrentUserId() {
-  // Example: return supabaseClient?.auth?.getSession()?.user?.id || null;
-  return null;
+  return verifiedGoogleUser?.sub || null;
 }
 
 let imgData = "", imgType = "image/jpeg";
 let lastDiagnosis = null;
 let isDemoReport = false;
+let googleInitialized = false;
 
 const keyInput = document.getElementById("key");
 const modalKeyInput = document.getElementById("modalKey");
@@ -1698,6 +1815,176 @@ const proCodeInput = document.getElementById("proCodeInput");
 const msgEl = document.getElementById("msg");
 const modalMsgEl = document.getElementById("modalMsg");
 const proCodeMsgEl = document.getElementById("proCodeMsg");
+
+function renderGoogleAndIpUI(ipInfo) {
+  const statusEl = document.getElementById("googleStatus");
+  const statusText = document.getElementById("googleStatusText");
+  const signInBtn = document.getElementById("googleSignInBtn");
+  const mountEl = document.getElementById("googleBtnMount");
+  const signOutBtn = document.getElementById("googleSignOutBtn");
+
+  if (verifiedGoogleUser?.email && googleIdToken) {
+    statusEl.className = "verify-status is-verified";
+    statusText.textContent = `Verified · ${verifiedGoogleUser.email}`;
+    statusText.title = verifiedGoogleUser.email;
+    signInBtn.style.display = "none";
+    mountEl.classList.remove("is-active");
+    signOutBtn.style.display = "inline-flex";
+  } else {
+    statusEl.className = "verify-status";
+    statusText.textContent = "Google not verified";
+    statusText.removeAttribute("title");
+    signOutBtn.style.display = "none";
+    if (googleInitialized) {
+      signInBtn.style.display = "none";
+      mountEl.classList.add("is-active");
+    } else {
+      signInBtn.style.display = "inline-flex";
+      mountEl.classList.remove("is-active");
+    }
+  }
+
+  if (ipInfo && ipInfo.ipVerified) {
+    const ipBadge = document.getElementById("ipBadge");
+    ipBadge.className = "ip-chip is-ok";
+    ipBadge.textContent = ipInfo.country ? `IP ✓ · ${ipInfo.country}` : "IP ✓ Verified";
+    ipBadge.title = `Verified IP: ${ipInfo.ipMasked || "verified"}` + (ipInfo.country ? ` (${ipInfo.country})` : "");
+  }
+}
+
+function setGoogleAuthError(message) {
+  const statusEl = document.getElementById("googleStatus");
+  const statusText = document.getElementById("googleStatusText");
+  statusEl.className = "verify-status is-error";
+  statusText.textContent = message;
+}
+
+function clearGoogleSession() {
+  googleIdToken = "";
+  verifiedGoogleUser = null;
+  localStorage.removeItem(GOOGLE_TOKEN_STORAGE_KEY);
+  localStorage.removeItem(GOOGLE_USER_STORAGE_KEY);
+  renderGoogleAndIpUI();
+}
+
+async function verifyGoogleWithServer(idToken) {
+  const statusText = document.getElementById("googleStatusText");
+  statusText.textContent = "Verifying account...";
+  try {
+    const res = await fetch(`${BACKEND_PROXY_URL_BASE}/verify-google`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + idToken
+      },
+      body: JSON.stringify({ idToken })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.verified) {
+      clearGoogleSession();
+      setGoogleAuthError(data.code === "IP_ACCOUNT_LIMIT" ? "IP account limit hit" : "Verification failed");
+      setStatus(data.error || "Google account verification failed.", "err");
+      if (data.ipMasked) {
+        const ipBadge = document.getElementById("ipBadge");
+        ipBadge.textContent = `IP limit`;
+        ipBadge.title = `Verified IP: ${data.ipMasked}`;
+      }
+      return false;
+    }
+
+    googleIdToken = idToken;
+    verifiedGoogleUser = data.user || null;
+    localStorage.setItem(GOOGLE_TOKEN_STORAGE_KEY, googleIdToken);
+    if (verifiedGoogleUser) localStorage.setItem(GOOGLE_USER_STORAGE_KEY, JSON.stringify(verifiedGoogleUser));
+
+    if (typeof data.remainingCredits === "number") setCredits(data.remainingCredits);
+    if (typeof data.twinUsed === "number") {
+      localStorage.setItem(TWIN_USED_STORAGE_KEY, String(Math.max(0, data.twinUsed)));
+    }
+    syncFeatureLocks();
+    renderGoogleAndIpUI(data);
+    setStatus(`Verified ${verifiedGoogleUser?.email || "Google account"} & IP.`, "ok");
+    return true;
+  } catch (err) {
+    setGoogleAuthError("Verification offline");
+    setStatus("Could not reach verification server: " + (err?.message || "Network error."), "err");
+    return false;
+  }
+}
+
+function handleGoogleCredential(response) {
+  if (!response?.credential) {
+    setGoogleAuthError("No credential received");
+    return;
+  }
+  verifyGoogleWithServer(response.credential);
+}
+
+function initGoogleIdentity() {
+  if (GOOGLE_CLIENT_ID.startsWith("PASTE_YOUR_CLIENT_ID_HERE")) return false;
+  if (!window.google?.accounts?.id) return false;
+  if (googleInitialized) return true;
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleCredential,
+    auto_select: false
+  });
+  const mountEl = document.getElementById("googleBtnMount");
+  mountEl.innerHTML = "";
+  google.accounts.id.renderButton(mountEl, {
+    theme: "outline",
+    size: "medium",
+    shape: "rectangular",
+    text: "signin_with",
+    width: 240
+  });
+  googleInitialized = true;
+  renderGoogleAndIpUI();
+  return true;
+}
+
+function startGoogleVerify() {
+  if (GOOGLE_CLIENT_ID.startsWith("PASTE_YOUR_CLIENT_ID_HERE")) {
+    setGoogleAuthError("Client ID not set");
+    setStatus("Add GOOGLE_CLIENT_ID in index.html & Cloudflare Worker to enable Google Sign-In.", "err");
+    return;
+  }
+  if (!initGoogleIdentity()) {
+    setStatus("Google Sign-In script is still loading. Try again in a moment.", "err");
+    return;
+  }
+  google.accounts.id.prompt();
+}
+
+function signOutGoogle() {
+  if (window.google?.accounts?.id?.disableAutoSelect) {
+    google.accounts.id.disableAutoSelect();
+  }
+  clearGoogleSession();
+  setStatus("Signed out of Google.");
+}
+
+async function checkIpStatus() {
+  try {
+    const res = await fetch(`${BACKEND_PROXY_URL_BASE}/verify-ip`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    });
+    if (!res.ok) return;
+    const data = await res.json().catch(() => null);
+    if (data?.ipVerified) renderGoogleAndIpUI(data);
+  } catch {
+    // Keep silent if offline or Worker not yet updated
+  }
+}
+
+window.addEventListener("load", () => {
+  initGoogleIdentity();
+  renderGoogleAndIpUI();
+  checkIpStatus();
+  if (googleIdToken) verifyGoogleWithServer(googleIdToken);
+});
 
 // Hydrate BYOK API key & keep card + modal inputs synchronized
 const initialKey = localStorage.getItem(API_KEY_STORAGE_KEY) || "";
@@ -2089,16 +2376,22 @@ async function runAI() {
       // Free Tier or PRO -> Backend Cloudflare Worker proxy
       const headers = { "Content-Type": "application/json" };
       if (proCode) headers["X-Pro-Code"] = proCode;
+      if (googleIdToken) headers["Authorization"] = "Bearer " + googleIdToken;
       const res = await fetch(BACKEND_PROXY_URL, {
         method: "POST",
         headers,
         body: JSON.stringify({ mode: effectiveMode, model, prompt, imageData: imgData, mimeType: imgType })
       });
       const data = await res.json();
+      if (res.status === 401 && (data.code === "AUTH_REQUIRED" || data.code === "AUTH_INVALID")) {
+        if (data.code === "AUTH_INVALID") clearGoogleSession();
+        throw new Error(data.error || "Please verify your Google account first.");
+      }
       if (!res.ok || data.error) throw new Error(data.error?.message || data.error || "Backend scan failed.");
       parsed = data.result || JSON.parse(
         data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "")
       );
+      if (data.ipVerified) renderGoogleAndIpUI(data);
       show(parsed, true, false);
       if (proCode && data.tier === "pro") {
         setStatus("Diagnosis complete (PRO — unlimited).", "ok");
@@ -2181,17 +2474,30 @@ async function generateTwinQuestion() {
     } else {
       const headers = { "Content-Type": "application/json" };
       if (proCode) headers["X-Pro-Code"] = proCode;
+      if (googleIdToken) headers["Authorization"] = "Bearer " + googleIdToken;
       const res = await fetch(BACKEND_PROXY_URL, {
         method: "POST",
         headers,
         body: JSON.stringify({ task: "twin", mode: unlocked ? modeSelect.value : "standard", model, prompt })
       });
       const data = await res.json();
+      if (res.status === 401 && (data.code === "AUTH_REQUIRED" || data.code === "AUTH_INVALID")) {
+        if (data.code === "AUTH_INVALID") clearGoogleSession();
+        throw new Error(data.error || "Please verify your Google account first.");
+      }
       if (!res.ok || data.error) throw new Error(data.error?.message || data.error || "Could not generate Twin Question.");
       twin = data.result || JSON.parse(
         data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "")
       );
-      if (!proCode || data.tier !== "pro") incrementTwinUsed();
+      if (data.ipVerified) renderGoogleAndIpUI(data);
+      if (!proCode || data.tier !== "pro") {
+        if (typeof data.twinUsed === "number") {
+          localStorage.setItem(TWIN_USED_STORAGE_KEY, String(Math.max(0, data.twinUsed)));
+          syncFeatureLocks();
+        } else {
+          incrementTwinUsed();
+        }
+      }
     }
     renderTwinCard(twin);
     setStatus("Twin Question ready!", "ok");
